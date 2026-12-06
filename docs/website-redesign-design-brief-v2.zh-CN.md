@@ -1,6 +1,6 @@
 # 个人网站重构 Design Brief v2
 
-> 项目：`ING_personal-blog`
+> 项目：`CMP_personal-blog`
 >
 > 域名：`stefanpao.com`
 >

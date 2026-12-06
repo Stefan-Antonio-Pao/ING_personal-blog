@@ -53,7 +53,7 @@ Nginx
 在本地项目根目录执行：
 
 ```bash
-cd ~/Workspace/git/ING_personal-blog
+cd ~/Workspace/git/CMP_personal-blog
 npm ci
 npm run build
 ```

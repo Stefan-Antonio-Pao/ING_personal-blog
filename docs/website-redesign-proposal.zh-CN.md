@@ -8,7 +8,7 @@
 >
 > 日期：2026-07-18
 >
-> 适用项目：`ING_personal-blog`
+> 适用项目：`CMP_personal-blog`
 
 > [!IMPORTANT]
 > 四轮用户访谈后的定制结论已收敛到 `docs/website-redesign-design-brief-v2.zh-CN.md`。当语言范围、首页标题场景、视觉概念、交流方式、编辑工作流或部署策略与本 Proposal 冲突时，以 Design Brief v2 为准；本文件继续作为案例研究与通用能力地图使用。
@@ -886,7 +886,7 @@ Astro 的 Islands Architecture 允许大部分页面保持静态 HTML，只对�
 ### 13.4 推荐目录结构
 
 ```text
-ING_personal-blog/
+CMP_personal-blog/
 ├── docs/
 ├── log/
 ├── public/
