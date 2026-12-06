@@ -1,0 +1,134 @@
+{
+  "updated": "2026-07-22",
+  "contact": {
+    "email": "stefanpao@outlook.com",
+    "github": "github.com/Stefan-Antonio-Pao",
+    "website": "stefanpao.com"
+  },
+  "zh": {
+    "name": "Stefan Pao",
+    "title": "计算机科学本科生 · 社会公益 / AI 教育 / 游戏设计与开发",
+    "summary": "温州肯恩大学计算机科学专业本科生。项目集中于社会公益、AI 教育与游戏开发，负责过项目设计、全栈开发、提示词工程、测试与双语内容。",
+    "sections": {
+      "education": "教育背景",
+      "projects": "精选项目",
+      "experience": "经历",
+      "awards": "竞赛与实践",
+      "skills": "技能"
+    },
+    "education": [
+      {
+        "title": "温州肯恩大学 · 计算机科学与技术本科",
+        "period": "2024.09 - 至今",
+        "details": ["GPA 3.936 / 4.0 · 前 5%", "CET-4 608 · 多邻国 105", "核心课程：数据结构与算法、操作系统、计算机架构、机器学习、软件工程"]
+      }
+    ],
+    "projects": [
+      {
+        "title": "被诅咒的画布",
+        "meta": "项目设计与全栈开发 · Python / Flask / JavaScript · 2026.06 - 2026.07",
+        "details": ["两幅画作世界、任务追踪、角色记忆与故事导出组成完整网页游戏流程。", "将 API、本地语言模型与轻量分类器接入统一游戏状态；项目仓库提供完整运行说明。"]
+      },
+      {
+        "title": "光语伴读 LumiRead",
+        "meta": "项目设计、提示词工程与测试 · Kotlin / Gemma · 2026.05 - 2026.06",
+        "details": ["Android 端侧完成 OCR 矫正、苏格拉底式问答、多轮互动与离线词典。", "Google Gemma Developer Hackathon 2026 半决赛路演项目。"]
+      },
+      {
+        "title": "抑郁症沟通培训",
+        "meta": "项目设计、提示词工程、模型训练与测试 · 2026.05 - 2026.06",
+        "details": ["6 章 18 关双语沟通课程，支持自由文本练习、反馈与 3D 训练场景。"]
+      },
+      {
+        "title": "儿童购物教学",
+        "meta": "全部开发与测试 · HTML / CSS / JavaScript · 2025.12 - 2026.03",
+        "details": ["覆盖货币认知、现金与电子支付、兑换和购物实践，并提供语音与渐进式学习支持。"]
+      }
+    ],
+    "experience": [
+      {
+        "title": "计算机科学课程助教 · 温州肯恩大学",
+        "period": "2025.09 - 2026.06",
+        "details": ["参与课程与上机实验答疑，协助调试 Java 程序，累计完成百余次课堂与课后解释。"]
+      },
+      {
+        "title": "软件部部长 · 温州肯恩大学科学科研协会",
+        "period": "2024.10 - 2026.06",
+        "details": ["组织 Web 开发与 Vibe Coding 培训，参与学生科研日的活动设计与现场技术支持。"]
+      }
+    ],
+    "awards": [
+      "温州肯恩大学人工智能方案设计竞赛 · 第四名 · 2024.10",
+      "第 22 届上海市青少年计算机应用操作竞赛 · Python 编程实践高中组 · 2023.12",
+      "第 13 届蓝桥杯全国软件和信息技术专业人才大赛青年组 · Python 高级创意编程组一等奖 · 2022.06"
+    ],
+    "skills": [
+      {"group": "软件开发", "items": "Python · Java · HTML · CSS · JavaScript · Flask · SQLite"},
+      {"group": "AI 与交互", "items": "Prompt Engineering · Local Models · OCR · Dialogue Systems"},
+      {"group": "工程实践", "items": "测试设计 · 调试 · 日志 · Git · 双语写作与教学"}
+    ]
+  },
+  "en": {
+    "name": "Stefan Pao",
+    "title": "Computer Science Undergraduate · Social Good / AI in Education / Game Development",
+    "summary": "Computer Science undergraduate at Wenzhou-Kean University. My work spans social good, AI in education, and game development, with experience in project design, full-stack development, prompt engineering, testing, and bilingual content.",
+    "sections": {
+      "education": "Education",
+      "projects": "Selected Projects",
+      "experience": "Experience",
+      "awards": "Awards & Practice",
+      "skills": "Skills"
+    },
+    "education": [
+      {
+        "title": "Wenzhou-Kean University · B.S. in Computer Science",
+        "period": "Sep 2024 - Present",
+        "details": ["GPA 3.936 / 4.0 · Top 5%", "CET-4 608 · Duolingo English Test 105", "Coursework: Data Structures & Algorithms, Operating Systems, Computer Architecture, Machine Learning, Software Engineering"]
+      }
+    ],
+    "projects": [
+      {
+        "title": "The Cursed Canvas",
+        "meta": "Project design and full-stack development · Python / Flask / JavaScript · Jun - Jul 2026",
+        "details": ["A complete browser game with two painted worlds, quest tracking, character memory, and story export.", "An API, local language model, and lightweight classifier share one persistent game state; the repository includes full run instructions."]
+      },
+      {
+        "title": "LumiRead",
+        "meta": "Project design, prompt engineering, and testing · Kotlin / Gemma · May - Jun 2026",
+        "details": ["On-device OCR correction, Socratic dialogue, multi-turn interaction, and an offline dictionary for Android.", "Semifinal presentation at the Google Gemma Developer Hackathon 2026."]
+      },
+      {
+        "title": "Depression Communication Training",
+        "meta": "Project design, prompt engineering, model training, and testing · May - Jun 2026",
+        "details": ["Six bilingual chapters and eighteen exercises with open-text practice, feedback, and a 3D training scene."]
+      },
+      {
+        "title": "Shopping Instruction for Children",
+        "meta": "Full development and testing · HTML / CSS / JavaScript · Dec 2025 - Mar 2026",
+        "details": ["Currency recognition, cash and digital payment, exchange, and shopping practice with speech and progressive learning support."]
+      }
+    ],
+    "experience": [
+      {
+        "title": "Computer Science Teaching Assistant · Wenzhou-Kean University",
+        "period": "Sep 2025 - Jun 2026",
+        "details": ["Supported courses and weekly labs, helped debug Java programs, and delivered more than one hundred classroom and after-class explanations."]
+      },
+      {
+        "title": "Software Department Director · WKU Student Research Association",
+        "period": "Oct 2024 - Jun 2026",
+        "details": ["Organized Web and Vibe Coding training and supported the design and technical delivery of Student Research Day."]
+      }
+    ],
+    "awards": [
+      "Wenzhou-Kean University AI Solution Design Competition · 4th Place · Oct 2024",
+      "22nd Shanghai Youth Computer Application Competition · Python Programming Practice · Dec 2023",
+      "13th Lanqiao Cup National Software and IT Competition, Youth Division · First Prize in Advanced Creative Python Programming · Jun 2022"
+    ],
+    "skills": [
+      {"group": "Software Development", "items": "Python · Java · HTML · CSS · JavaScript · Flask · SQLite"},
+      {"group": "AI & Interaction", "items": "Prompt Engineering · Local Models · OCR · Dialogue Systems"},
+      {"group": "Engineering Practice", "items": "Test Design · Debugging · Logs · Git · Bilingual Writing & Teaching"}
+    ]
+  }
+}

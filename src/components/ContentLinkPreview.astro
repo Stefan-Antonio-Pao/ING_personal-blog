@@ -1,0 +1,31 @@
+---
+import { contentLinkPreviewCopy } from '../i18n/content-link-preview';
+import type { Language } from '../i18n/ui';
+
+interface Props { language: Language }
+
+const { language } = Astro.props;
+const text = contentLinkPreviewCopy[language];
+const id = `clp-${language}`;
+---
+
+<aside
+  class="clp"
+  id={id}
+  role="tooltip"
+  aria-hidden="true"
+  data-content-link-preview
+>
+  <header>
+    <span>{text.recordLabel}</span>
+    <time data-link-preview-date></time>
+  </header>
+  <small class="clp-meta" data-link-preview-meta></small>
+  <h2 class="clp-title" data-link-preview-title></h2>
+  <p class="clp-summary" data-link-preview-summary></p>
+</aside>
+
+<script>
+  import { initContentLinkPreviews } from '../scripts/content-link-preview';
+  initContentLinkPreviews();
+</script>

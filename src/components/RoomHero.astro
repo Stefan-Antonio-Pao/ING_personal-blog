@@ -1,0 +1,60 @@
+---
+interface Props {
+  as?: 'header' | 'section';
+  className?: string;
+  variant?: 'standard' | 'detail' | 'compact';
+  index: string;
+  count?: string;
+  kicker: string;
+  title: string;
+  lead?: string;
+  titleId?: string;
+  railClass?: string;
+  copyClass?: string;
+}
+
+const {
+  as = 'header',
+  className = '',
+  variant = 'standard',
+  index,
+  count = '',
+  kicker,
+  title,
+  lead,
+  titleId,
+  railClass = '',
+  copyClass = '',
+} = Astro.props as Props;
+const Element = as;
+const hasAside = Astro.slots.has('aside');
+const hasBefore = Astro.slots.has('before');
+const hasAfterTitle = Astro.slots.has('after-title');
+const hasCopyTail = Astro.slots.has('copy-tail');
+---
+
+<Element
+  class:list={[
+    'room-hero',
+    `room-hero--${variant}`,
+    { 'room-hero--single': !hasAside },
+    className,
+  ]}
+  data-room-hero
+  aria-labelledby={titleId}
+>
+  <div class:list={['room-hero__rail', railClass]} aria-hidden="true">
+    <span>{index}</span><i></i>{count && <small>{count}</small>}
+  </div>
+  <div class:list={['room-hero__copy', copyClass]}>
+    {hasBefore && <slot name="before" />}
+    <p class="section-kicker room-kicker">{kicker}</p>
+    <h1 id={titleId} data-route-title>{title}</h1>
+    {hasAfterTitle && <slot name="after-title" />}
+    {lead && <p class="room-hero__lead" data-readable-copy>{lead}</p>}
+    {hasCopyTail && <slot name="copy-tail" />}
+  </div>
+  {hasAside && (
+    <slot name="aside" />
+  )}
+</Element>

@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/discovery.css';
+import ParticleField from '../components/ParticleField.astro';
+---
+
+<BaseLayout
+  language="zh"
+  title="未被收录的星图 · 404 | Stefan Pao"
+  description="这张星图没有记录你寻找的坐标。"
+  canonicalPath="/404.html"
+  alternatePath={null}
+  robots="noindex, follow"
+  bodyClass="inner-page not-found-page"
+>
+  <div class="not-found" data-not-found>
+    <ParticleField />
+    <div class="not-found__chart" aria-hidden="true"><i></i><i></i><i></i><span></span><b>404</b></div>
+    <header class="not-found__header">
+      <a class="archive-seal" href="/" aria-label="Stefan Pao"><span>SP</span><small>ARCHIVE</small></a>
+      <button type="button" data-not-found-language aria-label="切换语言 / Switch language">中文 / EN</button>
+    </header>
+    <main id="main-content" tabindex="-1">
+      <p class="section-kicker">UNCHARTED COORDINATE · 404</p>
+      <h1>未被收录的星图</h1>
+      <p class="not-found__en">An Uncatalogued Star Chart</p>
+      <p class="not-found__lead">这张星图没有记录你寻找的坐标。<br /><span>The coordinate you requested is absent from this chart.</span></p>
+      <nav aria-label="404 actions">
+        <a href="/zh/search/" data-local-route="search" data-responsive-glass><span>搜索 / Search</span><i aria-hidden="true">⌕</i></a>
+        <a href="/zh/" data-local-route="" data-responsive-glass><span>返回档案 / Return</span><i aria-hidden="true">↖</i></a>
+        <button type="button" data-random-route data-responsive-glass><span>随机漫游 / Wander</span><i aria-hidden="true">↝</i></button>
+        <a href="/zh/contact/?topic=site-feedback" data-local-route="contact/?topic=site-feedback" data-responsive-glass><span>报告错误 / Report</span><i aria-hidden="true">↗</i></a>
+      </nav>
+    </main>
+    <footer><span>α — · Ω —</span><span>STEFANPAO.COM</span></footer>
+  </div>
+</BaseLayout>
+
+<script>
+  const rooms = ['projects/', 'writing/', 'gallery/', 'profile/', 'research/', 'now/', 'timeline/', 'library/', 'lab/', 'archive/', 'changelog/'];
+  document.querySelectorAll<HTMLElement>('[data-not-found]').forEach((root) => {
+    let language = 'zh';
+    try {
+      const saved = localStorage.getItem('archive-language');
+      if (saved === 'zh' || saved === 'en') language = saved;
+      else if (!(navigator.languages || [navigator.language]).some((item) => item?.toLowerCase().startsWith('zh'))) language = 'en';
+    } catch {}
+
+    const updateRoutes = () => {
+      root.querySelectorAll<HTMLAnchorElement>('[data-local-route]').forEach((link) => {
+        link.href = `/${language}/${link.dataset.localRoute ?? ''}`;
+      });
+    };
+    root.querySelector<HTMLButtonElement>('[data-not-found-language]')?.addEventListener('click', () => {
+      language = language === 'zh' ? 'en' : 'zh';
+      try { localStorage.setItem('archive-language', language); } catch {}
+      updateRoutes();
+    });
+    root.querySelector<HTMLButtonElement>('[data-random-route]')?.addEventListener('click', () => {
+      const room = rooms[Math.floor(Math.random() * rooms.length)];
+      window.location.assign(`/${language}/${room}`);
+    });
+    updateRoutes();
+  });
+</script>

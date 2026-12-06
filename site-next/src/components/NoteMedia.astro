@@ -1,0 +1,27 @@
+---
+import type { Lang, Note } from '../content';
+import { copyFor } from '../content/page-copy';
+
+interface Props { lang: Lang; note: Note }
+const { lang, note: { image, media } } = Astro.props;
+const t = copyFor(lang);
+---
+{image && <figure class="photo-content" data-note-media>
+  <img src={image.src} alt={image.alt} width={image.width} height={image.height} />
+  <figcaption>{image.alt}</figcaption>
+  <p class="media-error" role="status" hidden>{t('posts.imageUnavailable')}</p>
+</figure>}
+{media && <div class="photo-content" data-note-media>
+  {media.type.startsWith('audio/') ?
+    <audio controls preload="none" src={media.src}></audio> :
+    <video controls preload="none" src={media.src}></video>}
+  <p class="media-error" role="status" hidden>{t('posts.mediaUnavailable')}</p>
+  <p><a class="text-link" href={media.src}>{t('posts.mediaLink')}</a></p>
+</div>}
+<style>
+  audio, video { display: block; width: 100%; }
+  video { aspect-ratio: 16 / 9; background: var(--reading-paper); }
+  .media-error { padding-block: .7rem; color: var(--muted); }
+  [hidden] { display: none; }
+</style>
+<script is:inline src="/scripts/note-media.js" defer></script>

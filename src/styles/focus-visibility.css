@@ -1,0 +1,21 @@
+html {
+  scroll-padding-top: calc(var(--header-height) + 1rem);
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 1rem;
+  left: 1rem;
+}
+
+:focus-visible:not([tabindex="-1"]) {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 3px !important;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight !important;
+  }
+}

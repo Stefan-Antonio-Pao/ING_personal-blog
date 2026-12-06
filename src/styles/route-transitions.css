@@ -1,0 +1,157 @@
+@view-transition {
+  navigation: auto;
+}
+
+[data-route-chrome="seal"] {
+  view-transition-name: archive-seal;
+}
+
+[data-route-chrome="navigation"] {
+  view-transition-name: archive-navigation;
+}
+
+[data-route-chrome="control"] {
+  view-transition-name: archive-control;
+}
+
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: .56s;
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+  animation-name: archive-crossing-out;
+  animation-timing-function: cubic-bezier(.55, .02, .35, .98);
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  background: var(--page-bg);
+  animation-name: archive-crossing-in;
+  animation-timing-function: cubic-bezier(.16, 1, .3, 1);
+}
+
+::view-transition-group(archive-seal),
+::view-transition-group(archive-navigation),
+::view-transition-group(archive-control) {
+  z-index: 8;
+  animation-duration: .64s;
+  animation-timing-function: cubic-bezier(.16, 1, .3, 1);
+}
+
+::view-transition-old(archive-seal),
+::view-transition-old(archive-navigation),
+::view-transition-old(archive-control),
+::view-transition-new(archive-seal),
+::view-transition-new(archive-navigation),
+::view-transition-new(archive-control) {
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(archive-route-title) {
+  z-index: 7;
+  animation-duration: .66s;
+  animation-timing-function: cubic-bezier(.16, 1, .3, 1);
+}
+
+::view-transition-old(archive-route-title) {
+  animation: archive-title-out .3s cubic-bezier(.55, .02, .35, .98) both;
+}
+
+::view-transition-new(archive-route-title) {
+  animation: archive-title-in .58s .05s cubic-bezier(.16, 1, .3, 1) both;
+}
+
+html[data-effects="rich"]::view-transition-old(root),
+html[data-effects="rich"]::view-transition-new(root) {
+  animation-duration: .68s;
+}
+
+html[data-effects="rich"]::view-transition-group(archive-route-title) {
+  animation-duration: .76s;
+}
+
+html[data-effects="quiet"]::view-transition-old(root) {
+  animation: archive-fade-out .18s ease-out both;
+}
+
+html[data-effects="quiet"]::view-transition-new(root) {
+  animation: archive-fade-in .24s ease-out both;
+}
+
+html[data-effects="quiet"]::view-transition-group(archive-seal),
+html[data-effects="quiet"]::view-transition-group(archive-navigation),
+html[data-effects="quiet"]::view-transition-group(archive-control),
+html[data-effects="quiet"]::view-transition-group(archive-route-title) {
+  animation-duration: .24s;
+}
+
+@keyframes archive-crossing-out {
+  to {
+    opacity: 0;
+    filter: blur(.2rem);
+    transform: translate3d(-1rem, 0, 0) scale(.988);
+  }
+}
+
+@keyframes archive-crossing-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 0 8%);
+    filter: blur(.28rem);
+    transform: translate3d(1.45rem, 0, 0) scale(1.008);
+  }
+}
+
+@keyframes archive-title-out {
+  to {
+    opacity: 0;
+    filter: blur(.12rem);
+    transform: translate3d(0, -.45rem, 0);
+  }
+}
+
+@keyframes archive-title-in {
+  from {
+    opacity: 0;
+    filter: blur(.2rem);
+    transform: translate3d(0, .8rem, 0);
+  }
+}
+
+@keyframes archive-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes archive-fade-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(archive-route-title),
+  ::view-transition-new(archive-route-title) {
+    animation-duration: .01ms !important;
+    animation-name: archive-transition-none !important;
+  }
+
+  ::view-transition-group(archive-seal),
+  ::view-transition-group(archive-navigation),
+  ::view-transition-group(archive-control),
+  ::view-transition-group(archive-route-title) {
+    animation-duration: .01ms !important;
+  }
+}
+
+@keyframes archive-transition-none {
+  from { opacity: 1; }
+  to { opacity: 1; }
+}

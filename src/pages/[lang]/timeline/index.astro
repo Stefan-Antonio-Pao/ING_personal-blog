@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TimelineRoom from '../../../components/TimelineRoom.astro';
+import { copy, languages, type Language } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return languages.map((language) => ({ params: { lang: language }, props: { language } }));
+}
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const roomCopy = copy[language].rooms.timeline;
+---
+
+<BaseLayout language={language} title={`${roomCopy.title} | Stefan Pao`} description={roomCopy.description} canonicalPath={`/${language}/timeline/`} bodyClass="inner-page timeline-page">
+  <TimelineRoom language={language} />
+</BaseLayout>
+

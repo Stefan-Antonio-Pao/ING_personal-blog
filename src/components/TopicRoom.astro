@@ -1,0 +1,72 @@
+---
+import type { RelatedTopic, TopicSummary } from '../lib/topics';
+import { topicHref } from '../data/topics';
+import { topicCopy } from '../i18n/topics';
+import { otherLanguage, type Language } from '../i18n/ui';
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+import RoomSectionHeader from './RoomSectionHeader.astro';
+import '../styles/topics.css';
+
+interface Props {
+  language: Language;
+  topic: TopicSummary;
+  related: RelatedTopic[];
+}
+
+const { language, topic, related } = Astro.props;
+const text = topicCopy[language];
+const alternateLanguage = otherLanguage(language);
+const dateFormatter = new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en-GB', { year: 'numeric', month: 'short', day: '2-digit' });
+---
+
+<RoomFrame
+  language={language}
+  activeRoom="topics"
+  alternatePath={topicHref(alternateLanguage, topic.definition.key)}
+  className="topic-room"
+  mainClass="topic-main"
+  roomKey="topic"
+  attributes={{ 'data-topic-room': '', 'data-topic-key': topic.definition.key }}
+>
+  <div slot="field" class="topic-room__field" aria-hidden="true"><i></i><i></i><span></span><b></b></div>
+    <RoomHero
+      className="topic-hero"
+      variant="detail"
+      index="11"
+      count={String(topic.records.length).padStart(2, '0')}
+      kicker={`TOPIC · ${topic.definition.key.toUpperCase()}`}
+      title={topic.definition.label[language]}
+      lead={topic.definition.description[language]}
+    >
+      <a slot="before" href={`/${language}/topics/`} data-responsive-glass><span aria-hidden="true">↖</span>{text.returnTopics}</a>
+      <dl slot="copy-tail">
+        <div><dt>{text.records}</dt><dd>{String(topic.records.length).padStart(2, '0')}</dd></div>
+        <div><dt>{text.kinds}</dt><dd>{topic.kinds.map((kind) => text.recordKinds[kind]).join(' · ')}</dd></div>
+        <div><dt>{text.latest}</dt><dd>{dateFormatter.format(topic.latest)}</dd></div>
+      </dl>
+    </RoomHero>
+
+    <div class="topic-layout">
+      <section class="topic-records" aria-labelledby="topic-records-title">
+        <RoomSectionHeader kicker="CONNECTED RECORDS" title={text.records} titleId="topic-records-title" layout="stacked" size="compact" />
+        {topic.records.map((record, index) => (
+          <article>
+            <span>{String(index + 1).padStart(2, '0')}</span>
+            <div><p>{text.recordKinds[record.kind]} · {record.dateLabel}</p><h3>{record.title}</h3><p data-readable-copy>{record.summary}</p></div>
+            <a href={record.href} data-responsive-glass aria-label={`${record.title} · ${text.open}`}><span>{text.open}</span><i aria-hidden="true">↗</i></a>
+          </article>
+        ))}
+      </section>
+
+      <aside class="topic-related" aria-labelledby="topic-related-title">
+        <RoomSectionHeader kicker="ADJACENT TOPICS" title={text.related} titleId="topic-related-title" layout="stacked" size="compact" />
+        {related.length ? related.map((item) => (
+          <a href={topicHref(language, item.definition.key)} data-responsive-glass>
+            <span><small>{String(item.count).padStart(2, '0')}</small><b>{item.definition.label[language]}</b></span>
+            <i aria-hidden="true">↗</i>
+          </a>
+        )) : <p data-readable-copy>{text.noRelated}</p>}
+      </aside>
+    </div>
+</RoomFrame>

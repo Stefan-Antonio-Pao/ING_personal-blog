@@ -1,0 +1,23 @@
+---
+import ColophonRoom from '../../../components/ColophonRoom.astro';
+import { colophonCopy } from '../../../i18n/colophon';
+import { languages, type Language } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return languages.map((language) => ({ params: { lang: language }, props: { language } }));
+}
+
+const { language } = Astro.props as { language: Language };
+const text = colophonCopy[language];
+---
+
+<BaseLayout
+  language={language}
+  title={`${text.title} | Stefan Pao`}
+  description={text.lead}
+  canonicalPath={`/${language}/colophon/`}
+  bodyClass="inner-page colophon-page"
+>
+  <ColophonRoom language={language} />
+</BaseLayout>

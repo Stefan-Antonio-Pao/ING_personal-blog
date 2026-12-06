@@ -1,0 +1,220 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import RoomFrame from '../../../components/RoomFrame.astro';
+import RoomHero from '../../../components/RoomHero.astro';
+import { galleryCopy } from '../../../i18n/gallery';
+import type { Language } from '../../../i18n/ui';
+import '../../../styles/gallery.css';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('gallery', ({ data }) => (
+    data.disclosure === 'public'
+    && data.publicationStatus === 'published'
+    && data.rights !== 'reference-only'
+  ));
+  return entries.map((entry) => ({ params: { lang: entry.data.language, slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props as { entry: CollectionEntry<'gallery'> };
+const language = entry.data.language as Language;
+const text = galleryCopy[language];
+const alternateLanguage = language === 'zh' ? 'en' : 'zh';
+const alternateEntries = await getCollection('gallery', ({ data }) => (
+  data.translationKey === entry.data.translationKey
+  && data.language === alternateLanguage
+  && data.disclosure === 'public'
+  && data.publicationStatus === 'published'
+  && data.rights !== 'reference-only'
+));
+const alternate = alternateEntries[0];
+const alternatePath = alternate ? `/${alternateLanguage}/gallery/${alternate.data.slug}/` : `/${alternateLanguage}/gallery/`;
+const { Content } = await render(entry);
+const structuredData = {
+  '@type': 'CreativeWork',
+  name: entry.data.title,
+  description: entry.data.summary,
+  url: new URL(`/${language}/gallery/${entry.data.slug}/`, Astro.site).href,
+  datePublished: entry.data.publishedAt?.toISOString(),
+  dateModified: entry.data.updatedAt.toISOString(),
+  inLanguage: language === 'zh' ? 'zh-CN' : 'en',
+  author: { '@id': new URL('/#person', Astro.site).href },
+  image: entry.data.media.filter((media) => media.type === 'image').map((media) => new URL(media.src, Astro.site).href),
+};
+---
+
+<BaseLayout language={language} title={`${entry.data.title} | Stefan Pao`} description={entry.data.summary} canonicalPath={`/${language}/gallery/${entry.data.slug}/`} alternatePath={alternatePath} bodyClass="inner-page gallery-detail-page" structuredData={structuredData} ogType="article">
+  <RoomFrame
+    language={language}
+    activeRoom="gallery"
+    alternatePath={alternatePath}
+    className="gallery-view"
+    roomKey="gallery-detail"
+    attributes={{ 'data-gallery-viewer': '' }}
+  >
+    <div slot="field" class="gallery-room__wall" aria-hidden="true"><i></i><i></i><span></span></div>
+    <RoomHero
+      className="gallery-view__header"
+      variant="detail"
+      index="03"
+      count={String(entry.data.media.length).padStart(2, '0')}
+      kicker={`${text.kinds[entry.data.kind]} · ${entry.data.series}`}
+      title={entry.data.title}
+      lead={entry.data.summary}
+    >
+      <a slot="before" href={`/${language}/gallery/`} data-responsive-glass><span aria-hidden="true">↖</span>{text.returnGallery}</a>
+    </RoomHero>
+
+      <section
+        class="gallery-view__stage"
+        aria-label={entry.data.title}
+        aria-describedby={entry.data.media.length > 1 ? `gallery-view-instructions-${entry.data.slug}` : undefined}
+        tabindex={entry.data.media.length > 1 ? '0' : undefined}
+        data-gallery-stage
+      >
+        {entry.data.media.length > 1 && (
+          <p class="gallery-view__instructions" id={`gallery-view-instructions-${entry.data.slug}`}>
+            {text.viewerInstructions}
+          </p>
+        )}
+        <div class="gallery-view__media">
+          {entry.data.media.map((media, index) => (
+            <figure
+              data-gallery-media={index}
+              aria-label={text.mediaPosition(index + 1, entry.data.media.length)}
+            >
+              {media.type === 'image'
+                ? <img src={media.src} srcset={media.sources.length ? media.sources.map((source) => `${source.src} ${source.width}w`).join(', ') : undefined} sizes="(max-width: 760px) 92vw, 80vw" alt={media.alt} width={media.width} height={media.height} loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'auto'} decoding="async" />
+                : <div class="gallery-view__audio"><div aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><audio controls preload="metadata" src={media.src}></audio></div>}
+              {(media.caption || media.duration) && <figcaption><span>{media.caption}</span><small>{media.duration}</small></figcaption>}
+            </figure>
+          ))}
+        </div>
+        {entry.data.media.length > 1 && (
+          <nav class="gallery-view__controls" aria-label={text.mediaControlsLabel} data-gallery-controls hidden>
+            <button type="button" data-gallery-previous data-responsive-glass><span aria-hidden="true">←</span>{text.previous}</button>
+            <span
+              data-gallery-position
+              data-gallery-position-label={text.mediaPosition(999, entry.data.media.length).replace('999', '{current}')}
+              aria-live="polite"
+              aria-atomic="true"
+              aria-label={text.mediaPosition(1, entry.data.media.length)}
+            >01 / {String(entry.data.media.length).padStart(2, '0')}</span>
+            <button type="button" data-gallery-next data-responsive-glass>{text.next}<span aria-hidden="true">→</span></button>
+          </nav>
+        )}
+      </section>
+
+      <section class="gallery-view__record">
+        <dl>
+          <div><dt>{text.series}</dt><dd>{entry.data.series}</dd></div>
+          <div><dt>{text.created}</dt><dd>{entry.data.createdAt}</dd></div>
+          {entry.data.locationLabel && <div><dt>{text.location}</dt><dd>{entry.data.locationLabel}</dd></div>}
+          <div><dt>{text.rights}</dt><dd>{text.rightsLabels[entry.data.rights]}</dd></div>
+        </dl>
+        <article class="room-prose"><Content /></article>
+      </section>
+  </RoomFrame>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery-viewer]').forEach((viewer) => {
+    const media = [...viewer.querySelectorAll<HTMLElement>('[data-gallery-media]')];
+    const previous = viewer.querySelector<HTMLButtonElement>('[data-gallery-previous]');
+    const next = viewer.querySelector<HTMLButtonElement>('[data-gallery-next]');
+    const position = viewer.querySelector<HTMLElement>('[data-gallery-position]');
+    const controls = viewer.querySelector<HTMLElement>('[data-gallery-controls]');
+    const stage = viewer.querySelector<HTMLElement>('[data-gallery-stage]');
+    let active = 0;
+    let touchPointer = -1;
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    const show = (index: number) => {
+      if (media.length < 2) return;
+      active = (index + media.length) % media.length;
+      media.forEach((item, itemIndex) => {
+        const hidden = itemIndex !== active;
+        item.hidden = hidden;
+        item.setAttribute('aria-hidden', String(hidden));
+        if (hidden) item.querySelectorAll<HTMLAudioElement>('audio').forEach((audio) => audio.pause());
+      });
+      if (position) {
+        position.textContent = `${String(active + 1).padStart(2, '0')} / ${String(media.length).padStart(2, '0')}`;
+        position.setAttribute('aria-label', position.dataset.galleryPositionLabel?.replace('{current}', String(active + 1)) ?? position.getAttribute('aria-label') ?? '');
+      }
+    };
+
+    if (media.length < 2) return;
+    viewer.dataset.galleryEnhanced = 'true';
+    if (controls) controls.hidden = false;
+    show(0);
+    previous?.addEventListener('click', () => show(active - 1));
+    next?.addEventListener('click', () => show(active + 1));
+    stage?.addEventListener('keydown', (event) => {
+      if ((event.target as HTMLElement).closest('audio, input, select, textarea')) return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        show(active - 1);
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        show(active + 1);
+      }
+    });
+    stage?.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch' || !event.isPrimary) return;
+      touchPointer = event.pointerId;
+      touchStartX = event.clientX;
+      touchStartY = event.clientY;
+    });
+    stage?.addEventListener('pointerup', (event) => {
+      if (event.pointerType !== 'touch' || event.pointerId !== touchPointer) return;
+      const distanceX = event.clientX - touchStartX;
+      const distanceY = event.clientY - touchStartY;
+      touchPointer = -1;
+      if (Math.abs(distanceX) > 48 && Math.abs(distanceX) > Math.abs(distanceY) * 1.2) {
+        show(active + (distanceX < 0 ? 1 : -1));
+      }
+    });
+    stage?.addEventListener('pointercancel', () => { touchPointer = -1; });
+  });
+</script>
+
+<style is:inline>
+  .gallery-view__instructions {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .gallery-view:not([data-gallery-enhanced]) .gallery-view__media {
+    display: grid;
+    gap: clamp(4rem, 8vw, 8rem);
+  }
+
+  .gallery-view__stage:focus-visible {
+    outline: 1px solid color-mix(in srgb, var(--metal) 72%, transparent);
+    outline-offset: .65rem;
+  }
+
+  @media print {
+    .gallery-view__media {
+      display: grid;
+      gap: 2rem;
+    }
+
+    .gallery-view__media figure {
+      display: block !important;
+      break-inside: avoid;
+    }
+
+    .gallery-view__controls {
+      display: none !important;
+    }
+  }
+</style>

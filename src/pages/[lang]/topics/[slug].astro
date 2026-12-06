@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TopicRoom from '../../../components/TopicRoom.astro';
+import { getRelatedTopics, getTopicSummaries, type TopicSummary } from '../../../lib/topics';
+import { languages, type Language } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const paths: Array<{ params: { lang: Language; slug: string }; props: { language: Language; topic: TopicSummary } }> = [];
+  for (const language of languages) {
+    const topics = await getTopicSummaries(language);
+    topics.forEach((topic) => paths.push({
+      params: { lang: language, slug: topic.definition.key },
+      props: { language, topic },
+    }));
+  }
+  return paths;
+}
+
+const { language, topic } = Astro.props as { language: Language; topic: TopicSummary };
+const related = getRelatedTopics(topic);
+const structuredData = {
+  '@type': 'CollectionPage',
+  name: topic.definition.label[language],
+  description: topic.definition.description[language],
+  url: new URL(`/${language}/topics/${topic.definition.key}/`, Astro.site).href,
+  inLanguage: language === 'zh' ? 'zh-CN' : 'en',
+  numberOfItems: topic.records.length,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: topic.records.map((record, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: record.title,
+      url: new URL(record.href, Astro.site).href,
+    })),
+  },
+};
+---
+
+<BaseLayout language={language} title={`${topic.definition.label[language]} | Stefan Pao`} description={topic.definition.description[language]} canonicalPath={`/${language}/topics/${topic.definition.key}/`} bodyClass="inner-page topic-page" structuredData={structuredData}>
+  <TopicRoom language={language} topic={topic} related={related} />
+</BaseLayout>

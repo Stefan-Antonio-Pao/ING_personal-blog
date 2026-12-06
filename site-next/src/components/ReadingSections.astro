@@ -1,0 +1,23 @@
+---
+import type { Lang, Project } from '../content';
+import { copyFor } from '../content/page-copy';
+
+interface Props { lang: Lang; sections: Project['sections']; variant?: 'case' | 'article' }
+const { lang, sections, variant = 'case' } = Astro.props;
+const t = copyFor(lang);
+const withContents = sections.length > 1;
+---
+<div class:list={[variant === 'case' ? 'case-body' : 'reading-layout', { 'reading-single': !withContents }]}>
+  {withContents && <nav class="toc" aria-label={t('reading.tocLabel')}>
+    <strong>{t('reading.tocHeading')}</strong>
+    {sections.map(section => <a href={`#${section.id}`}>{section.title}</a>)}
+  </nav>}
+  <article class="prose">
+    {variant === 'case' && sections.map(section => <section id={section.id}><h2>{section.title}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}</section>)}
+    <slot />
+  </article>
+</div>
+<style>
+  .reading-single { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .reading-single .prose { width: 100%; }
+</style>

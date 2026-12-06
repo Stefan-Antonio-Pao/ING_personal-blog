@@ -1,0 +1,176 @@
+---
+import '../styles/writing.css';
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+import { otherLanguage, type Language } from '../i18n/ui';
+import { writingCopy } from '../i18n/writing';
+import { writingHref, type WritingEntry } from '../lib/writing';
+import { topicByKey } from '../data/topics';
+
+interface Props { language: Language; entries: WritingEntry[] }
+const { language, entries } = Astro.props;
+const text = writingCopy[language];
+const alternateLanguage = otherLanguage(language);
+const filters = ['all', 'technical', 'essay', 'poetry', 'note'] as const;
+const sorts = ['published', 'revised', 'maturity'] as const;
+const availableTopics = [...new Set(entries.flatMap(({ data }) => data.topics))]
+  .flatMap((key) => {
+    const topic = topicByKey.get(key);
+    return topic ? [{ key, label: topic.label[language] }] : [];
+  })
+  .sort((left, right) => left.label.localeCompare(right.label, language));
+const formatDate = (date: Date) => new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en-GB', { year: 'numeric', month: 'short', day: '2-digit' }).format(date);
+---
+
+<RoomFrame
+  language={language}
+  activeRoom="writing"
+  alternatePath={`/${alternateLanguage}/writing/`}
+  className="writing-room"
+  mainClass="writing-main"
+  attributes={{ 'data-writing-room': '' }}
+>
+  <div slot="field" class="writing-room__paper" aria-hidden="true"><i></i><span></span></div>
+    <RoomHero
+      className="writing-hero"
+      index="02"
+      count="∞"
+      kicker={text.archiveCode}
+      title={text.title}
+      lead={text.lead}
+      railClass="writing-hero__folio"
+    >
+      <p slot="aside" class="room-hero__aside writing-hero__count"><span>{String(entries.length).padStart(2, '0')}</span>{language === 'zh' ? '篇公开内容' : 'published records'}</p>
+    </RoomHero>
+
+    <nav class="writing-filters" aria-label={text.filtersLabel}>
+      {filters.map((filter, index) => (
+        <button type="button" class={filter === 'all' ? 'is-active' : ''} data-writing-filter={filter} data-responsive-glass aria-pressed={filter === 'all' ? 'true' : 'false'}>
+          <span>{String(index).padStart(2, '0')}</span><b>{text.filters[filter]}</b><i aria-hidden="true"></i>
+        </button>
+      ))}
+    </nav>
+
+    {entries.length > 0 && (
+      <section class="writing-browse" aria-label={text.browseLabel} data-writing-browse>
+        <label><span>{text.sortLabel}</span><select data-writing-sort>{sorts.map((sort) => <option value={sort}>{text.sorts[sort]}</option>)}</select></label>
+        <label><span>{text.topicLabel}</span><select data-writing-topic><option value="all">{text.allTopics}</option>{availableTopics.map((topic) => <option value={topic.key}>{topic.label}</option>)}</select></label>
+        <p data-writing-results aria-live="polite">{text.resultCount(entries.length, entries.length)}</p>
+      </section>
+    )}
+
+    <section class="writing-ledger">
+      {entries.map((entry, index) => {
+        const maturity = entry.data.kind === 'note' ? entry.data.maturity : undefined;
+        const hasRevision = Boolean(entry.data.publishedAt && entry.data.updatedAt.getTime() > entry.data.publishedAt.getTime());
+        return (
+        <article
+          data-writing-entry
+          data-writing-kind={entry.data.kind}
+          data-writing-maturity={maturity}
+          data-writing-published={entry.data.publishedAt?.getTime() ?? 0}
+          data-writing-revised={entry.data.updatedAt.getTime()}
+          data-writing-topics={entry.data.topics.join(' ')}
+          data-writing-original={index}
+        >
+          <span class="writing-ledger__number" data-writing-number>{String(index + 1).padStart(2, '0')}</span>
+          <div class="writing-ledger__identity"><p>{text.kinds[entry.data.kind]}{maturity ? ` · ${text.maturities[maturity]}` : ''}</p><h2>{entry.data.title}</h2></div>
+          <p class="writing-ledger__summary" data-readable-copy>{entry.data.summary}</p>
+          <div class="writing-ledger__meta"><time datetime={entry.data.publishedAt?.toISOString()}>{entry.data.publishedAt ? formatDate(entry.data.publishedAt) : ''}</time>{hasRevision && <span data-writing-updated>{text.revisedOn(formatDate(entry.data.updatedAt))}</span>}<span>{text.readingTime(entry.data.readingMinutes)}</span></div>
+          <a href={writingHref(entry)} data-responsive-glass aria-label={`${text.view}: ${entry.data.title}`}><span>{text.view}</span><i aria-hidden="true">↗</i></a>
+        </article>
+        );
+      })}
+      <p class="writing-empty" data-writing-empty hidden={entries.length > 0}>{text.empty}</p>
+    </section>
+</RoomFrame>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-writing-room]').forEach((room) => {
+    const buttons = [...room.querySelectorAll<HTMLButtonElement>('[data-writing-filter]')];
+    const entries = [...room.querySelectorAll<HTMLElement>('[data-writing-entry]')];
+    const empty = room.querySelector<HTMLElement>('[data-writing-empty]');
+    const ledger = room.querySelector<HTMLElement>('.writing-ledger');
+    const sortSelect = room.querySelector<HTMLSelectElement>('[data-writing-sort]');
+    const topicSelect = room.querySelector<HTMLSelectElement>('[data-writing-topic]');
+    const results = room.querySelector<HTMLElement>('[data-writing-results]');
+    const language = room.closest<HTMLElement>('[lang]')?.lang.startsWith('zh') ? 'zh' : 'en';
+    const allowedKinds = new Set(buttons.map((button) => button.dataset.writingFilter ?? 'all'));
+    const allowedSorts = new Set(['published', 'revised', 'maturity']);
+    const allowedTopics = new Set(['all', ...[...topicSelect?.options ?? []].map((option) => option.value)]);
+    const maturityRank: Record<string, number> = { evergreen: 3, growing: 2, seedling: 1 };
+
+    const applyState = (requestedKind: string, requestedSort: string, requestedTopic: string, updateUrl = true) => {
+      let kind = allowedKinds.has(requestedKind) ? requestedKind : 'all';
+      const sort = allowedSorts.has(requestedSort) ? requestedSort : 'published';
+      const topic = allowedTopics.has(requestedTopic) ? requestedTopic : 'all';
+      if (sort === 'maturity') kind = 'note';
+
+      const ordered = [...entries].sort((left, right) => {
+        const number = (entry: HTMLElement, key: 'writingPublished' | 'writingRevised' | 'writingOriginal') => Number(entry.dataset[key] ?? 0);
+        if (sort === 'maturity') {
+          const maturityDifference = (maturityRank[right.dataset.writingMaturity ?? ''] ?? 0) - (maturityRank[left.dataset.writingMaturity ?? ''] ?? 0);
+          if (maturityDifference) return maturityDifference;
+        }
+        const dateKey = sort === 'revised' ? 'writingRevised' : 'writingPublished';
+        return number(right, dateKey) - number(left, dateKey) || number(left, 'writingOriginal') - number(right, 'writingOriginal');
+      });
+      ordered.forEach((entry) => ledger?.append(entry));
+
+      let visible = 0;
+      ordered.forEach((entry) => {
+        const topics = new Set((entry.dataset.writingTopics ?? '').split(' ').filter(Boolean));
+        const matchesKind = kind === 'all' || entry.dataset.writingKind === kind;
+        const matchesTopic = topic === 'all' || topics.has(topic);
+        const matches = matchesKind && matchesTopic;
+        entry.hidden = !matches;
+        if (matches) {
+          visible += 1;
+          const number = entry.querySelector<HTMLElement>('[data-writing-number]');
+          if (number) number.textContent = String(visible).padStart(2, '0');
+        }
+      });
+      buttons.forEach((button) => {
+        const active = button.dataset.writingFilter === kind;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      if (sortSelect) sortSelect.value = sort;
+      if (topicSelect) topicSelect.value = topic;
+      if (empty) empty.hidden = visible !== 0;
+      if (results) results.textContent = language === 'zh' ? `显示 ${visible} / ${entries.length} 篇` : `Showing ${visible} of ${entries.length}`;
+
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        kind === 'all' ? url.searchParams.delete('kind') : url.searchParams.set('kind', kind);
+        sort === 'published' ? url.searchParams.delete('sort') : url.searchParams.set('sort', sort);
+        topic === 'all' ? url.searchParams.delete('topic') : url.searchParams.set('topic', topic);
+        history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    };
+
+    const stateFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      applyState(params.get('kind') ?? 'all', params.get('sort') ?? 'published', params.get('topic') ?? 'all', false);
+    };
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      const requestedKind = button.dataset.writingFilter ?? 'all';
+      const requestedSort = sortSelect?.value === 'maturity' && requestedKind !== 'note' ? 'published' : sortSelect?.value ?? 'published';
+      applyState(requestedKind, requestedSort, topicSelect?.value ?? 'all');
+    }));
+    sortSelect?.addEventListener('change', () => applyState(buttons.find((button) => button.classList.contains('is-active'))?.dataset.writingFilter ?? 'all', sortSelect.value, topicSelect?.value ?? 'all'));
+    topicSelect?.addEventListener('change', () => applyState(buttons.find((button) => button.classList.contains('is-active'))?.dataset.writingFilter ?? 'all', sortSelect?.value ?? 'published', topicSelect.value));
+    window.addEventListener('popstate', stateFromUrl);
+    stateFromUrl();
+  });
+</script>
+
+<style is:inline>
+  .writing-browse{display:grid;grid-template-columns:minmax(11rem,.35fr) minmax(11rem,.35fr) minmax(8rem,1fr);gap:1px;align-items:stretch;border-inline:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--line)}
+  .writing-browse label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;align-items:center;min-height:3.4rem;padding:0 1rem;background:color-mix(in srgb,var(--glass-strong) 92%,var(--page-bg))}
+  .writing-browse label>span{color:var(--text-faint);font:.43rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase}
+  .writing-browse select{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--text);font:.56rem/1.3 var(--font-ui);letter-spacing:.04em}
+  .writing-browse select:focus-visible{box-shadow:0 1px var(--metal)}
+  .writing-browse p{display:flex;align-items:center;justify-content:flex-end;min-height:3.4rem;margin:0;padding:0 1rem;background:color-mix(in srgb,var(--glass-strong) 92%,var(--page-bg));color:var(--text-faint);font:.44rem/1 var(--font-mono);letter-spacing:.06em}
+  @media(max-width:700px){.writing-browse{grid-template-columns:1fr 1fr}.writing-browse p{grid-column:1 / -1;justify-content:flex-start;min-height:2.7rem}}
+</style>

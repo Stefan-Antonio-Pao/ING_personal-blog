@@ -1,0 +1,250 @@
+---
+import '../styles/home-experience.css';
+import { copy, type Language } from '../i18n/ui';
+import ParticleField from './ParticleField.astro';
+import SiteHeader from './SiteHeader.astro';
+import IcpFiling from './IcpFiling.astro';
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const text = copy[language];
+---
+
+<div
+  class="archive-experience"
+  data-archive-experience
+  data-language={language}
+  data-state="loading"
+  data-loading-light={text.opening.loadingLight}
+  data-loading-space={text.opening.loadingSpace}
+  data-loading-ready={text.opening.ready}
+>
+  <ParticleField />
+  <canvas class="interaction-canvas" data-interaction-canvas aria-hidden="true"></canvas>
+  <div class="atmosphere" aria-hidden="true">
+    <span class="atmosphere__nebula atmosphere__nebula--one"></span>
+    <span class="atmosphere__nebula atmosphere__nebula--two"></span>
+    <span class="atmosphere__cursor-bloom"></span>
+    <span class="atmosphere__grain"></span>
+  </div>
+  <div class="section-portal" data-section-portal aria-hidden="true">
+    <span class="section-portal__curtain"></span>
+    <span class="section-portal__shockwave section-portal__shockwave--outer"></span>
+    <span class="section-portal__shockwave section-portal__shockwave--inner"></span>
+    <span class="section-portal__iris section-portal__iris--outer"></span>
+    <span class="section-portal__iris section-portal__iris--middle"></span>
+    <span class="section-portal__iris section-portal__iris--inner"></span>
+    <span class="section-portal__core"></span>
+    <span class="section-portal__streak section-portal__streak--one"></span>
+    <span class="section-portal__streak section-portal__streak--two"></span>
+    <span class="section-portal__constellation"></span>
+  </div>
+
+  <section class="loading-scene" data-loading-scene aria-live="polite" aria-label={text.opening.loading}>
+    <div class="loading-scene__mark" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+    <p class="loading-scene__label" data-loading-label>{text.opening.loading}</p>
+    <div class="loading-scene__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-loading-track>
+      <span data-loading-progress></span>
+    </div>
+    <p class="loading-scene__value"><span data-loading-value>0</span><small>%</small></p>
+  </section>
+
+  <section class="opening-scene" data-opening-scene aria-labelledby="opening-title">
+    <div class="opening-depth opening-depth--far" aria-hidden="true"><span></span><span></span></div>
+    <div class="opening-depth opening-depth--mid" aria-hidden="true"><span></span><span></span></div>
+    <div class="opening-depth opening-depth--near" aria-hidden="true"><span></span><span></span></div>
+    <div class="opening-scene__topline">
+      <span>{text.opening.collection}</span>
+      <span>MMXXVI · 00:00</span>
+    </div>
+
+    <div class="astrolabe" aria-hidden="true">
+      <span class="astrolabe__halo"></span>
+      <span class="astrolabe__orbit astrolabe__orbit--outer"></span>
+      <span class="astrolabe__orbit astrolabe__orbit--mid"></span>
+      <span class="astrolabe__orbit astrolabe__orbit--inner"></span>
+      <span class="astrolabe__orbit astrolabe__orbit--luminous"></span>
+      <span class="astrolabe__axis"></span>
+      <span class="astrolabe__star">✦</span>
+      <span class="astrolabe__coordinate">α 27°59′ · Ω 120°42′</span>
+    </div>
+
+    <div class="opening-scene__identity">
+      <p class="opening-scene__eyebrow">{text.subtitle}</p>
+      <h1 id="opening-title"><span>Stefan</span> <span>Pao</span></h1>
+      <p class="opening-scene__statement">{text.statement}</p>
+    </div>
+
+    <div class="opening-scene__actions" data-opening-actions>
+      <button class="archive-action archive-action--primary" type="button" data-enter-archive>
+        <span>{text.opening.enter}</span>
+        <span aria-hidden="true">→</span>
+      </button>
+      <a class="archive-action archive-action--secondary" href={`/${language}/profile/`} data-language-route>
+        <span>{text.opening.profile}</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="opening-scene__filing">
+      <IcpFiling language={language} compact />
+    </div>
+    <p class="opening-scene__hint" data-ready-label>{text.opening.ready}</p>
+    <div class="opening-scene__folio" aria-hidden="true">I / ∞</div>
+  </section>
+
+  <SiteHeader language={language} activeRoom="archive" mode="archive" />
+
+  <nav class="section-progress" data-section-progress aria-label={language === 'zh' ? '首页章节' : 'Home sections'}>
+    {[
+      [language === 'zh' ? '序章' : 'Prelude', 'archive-overview'],
+      [text.home.signatureTitle, 'signature-work'],
+      [language === 'zh' ? '公益' : 'Impact', 'human-impact'],
+      [language === 'zh' ? '写作' : 'Writing', 'archive-writing'],
+      [text.home.nowTitle, 'archive-now'],
+      [language === 'zh' ? '联系' : 'Contact', 'archive-contact'],
+    ].map(([label, target], index) => (
+      <button type="button" class={index === 0 ? 'is-active' : ''} data-section-target={target} aria-label={label} aria-current={index === 0 ? 'true' : undefined}>
+        <span>{String(index).padStart(2, '0')}</span><i></i><b>{label}</b>
+      </button>
+    ))}
+  </nav>
+
+  <main class="archive-main" id="main-content" data-archive-main tabindex="-1">
+    <section class="archive-hero archive-section" id="archive-overview" data-archive-section data-reveal-section>
+      <div class="archive-hero__index" aria-hidden="true">
+        <span>00</span>
+        <i></i>
+        <small>05</small>
+      </div>
+      <div class="archive-hero__content">
+        <p class="section-kicker">{text.home.index}</p>
+        <h2 data-route-title>{text.home.chapter}</h2>
+        <p class="archive-hero__lead">{text.home.lead}</p>
+        <p class="archive-hero__identity">{text.formalIntroduction}</p>
+      </div>
+      <div class="direction-orbit" aria-label={text.home.directionLabel}>
+        <div class="direction-orbit__core"><span>Stefan Pao</span></div>
+        {text.home.directions.map((direction, index) => (
+          <span class={`direction-orbit__item direction-orbit__item--${index + 1}`}>{direction}</span>
+        ))}
+        <small>{text.home.directionLabel}</small>
+      </div>
+    </section>
+
+    <section class="signature-section archive-section" id="signature-work" data-archive-section data-reveal-section>
+      <div class="section-number" aria-hidden="true">01</div>
+      <div class="signature-frame" data-vortex-frame>
+        <span class="signature-frame__corner signature-frame__corner--tl"></span>
+        <span class="signature-frame__corner signature-frame__corner--tr"></span>
+        <span class="signature-frame__corner signature-frame__corner--bl"></span>
+        <span class="signature-frame__corner signature-frame__corner--br"></span>
+        <div class="signature-frame__canvas" aria-hidden="true">
+          <canvas class="signature-frame__vortex" data-vortex-canvas></canvas>
+          <span class="paint-scar paint-scar--one"></span>
+          <span class="paint-scar paint-scar--two"></span>
+          <span class="paint-scar paint-scar--three"></span>
+          <span class="paint-scar paint-scar--four"></span>
+          <span class="signature-frame__void"></span>
+          <span class="signature-frame__figure">✦</span>
+        </div>
+        <p>CC–001 / INTERACTIVE RELIC</p>
+      </div>
+      <div class="signature-copy">
+        <p class="section-kicker">{text.home.signatureLabel}</p>
+        <h2>{text.home.signatureTitle}</h2>
+        <p class="signature-copy__kind">{text.home.signatureKind}</p>
+        <p>{text.home.signatureDescription}</p>
+        <a class="text-link" href={`/${language}/projects/`}>
+          {text.home.signatureLink}<span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="signature-metadata" aria-hidden="true">
+        <span>ITERATION / 07</span>
+        <span>LIGHT / VIOLET</span>
+        <span>STATUS / COMPLETE</span>
+      </div>
+    </section>
+
+    <section class="impact-section archive-section" id="human-impact" data-archive-section data-reveal-section>
+      <div class="impact-intro">
+        <p class="section-kicker">{text.home.impactLabel}</p>
+        <h2>{text.home.impactTitle}</h2>
+        <p>{text.home.impactDescription}</p>
+      </div>
+      <ol class="impact-ledger">
+        {text.home.impactProjects.map((project, index) => (
+          <li>
+            <span class="impact-ledger__number">0{index + 1}</span>
+            <div><h3>{project.title}</h3><p>{project.note}</p></div>
+            <span class="impact-ledger__line" aria-hidden="true"></span>
+            <span aria-hidden="true">↗</span>
+          </li>
+        ))}
+      </ol>
+      <div class="impact-axis" aria-hidden="true"><i></i><span>CARE</span><i></i><span>TECHNOLOGY</span></div>
+    </section>
+
+    <section class="writing-section archive-section" id="archive-writing" data-archive-section data-reveal-section>
+      <div class="writing-ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="writing-copy">
+        <p class="section-kicker">{text.home.writingLabel}</p>
+        <h2>{text.home.writingTitle}</h2>
+        <p>{text.home.writingDescription}</p>
+        <a class="text-link" href={`/${language}/writing/`}>
+          {text.common.explore}<span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <figure class="poem-leaf">
+        <span class="poem-leaf__folio">IV</span>
+        <blockquote>{text.home.poem}</blockquote>
+        <figcaption>{text.home.poemNote}</figcaption>
+      </figure>
+    </section>
+
+    <section class="now-section archive-section" id="archive-now" data-archive-section data-reveal-section>
+      <div class="now-heading">
+        <p class="section-kicker">{text.home.nowLabel}</p>
+        <h2>{text.home.nowTitle}</h2>
+        <a class="text-link" href={`/${language}/now/`} data-responsive-glass>
+          {text.common.explore}<span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <dl class="now-ledger">
+        {text.home.nowItems.map((item, index) => (
+          <div><dt><span>0{index + 1}</span>{item.key}</dt><dd>{item.value}</dd></div>
+        ))}
+      </dl>
+      <div class="now-constellation" aria-hidden="true"><span></span><span></span><span></span><span></span><i></i><i></i></div>
+    </section>
+
+    <footer class="archive-footer archive-section" id="archive-contact" data-archive-section data-reveal-section>
+      <p class="archive-footer__line" data-typewriter aria-label={text.home.closing}>
+        <span data-typewriter-text>{text.home.closing}</span><i class="archive-footer__caret" aria-hidden="true"></i>
+      </p>
+      <a class="archive-footer__contact" href={`/${language}/contact/`}>
+        <small>{language === 'zh' ? '完整来信或私密短笺' : 'Full message or private note'}</small>
+        <span>{text.home.contact}</span><i aria-hidden="true">↗</i>
+      </a>
+      <div class="archive-footer__meta">
+        <span>© 2026 STEFAN PAO</span>
+        <div class="archive-footer__legal">
+          <span><a href={`/${language}/changelog/`}>{text.controls.changelog}</a> · <a href={`/${language}/privacy/`}>{text.controls.privacy}</a> · <a href={`/${language}/colophon/`}>{text.controls.colophon}</a> · <a href={`/${language}/feed.xml`}>RSS</a></span>
+          <IcpFiling language={language} compact />
+        </div>
+        <span>{text.common.prototypeNote}</span>
+      </div>
+    </footer>
+  </main>
+
+</div>
+
+<script>
+  import '../scripts/experience';
+  import '../scripts/vortex';
+</script>

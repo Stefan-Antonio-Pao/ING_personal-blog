@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "updatedIso": "2026-07-23",
+  "zh": {
+    "updatedDisplay": "2026 年 7 月 23 日",
+    "sections": [
+      {
+        "key": "learning",
+        "index": "01",
+        "label": "学习",
+        "status": "持续进行",
+        "entries": [
+          {
+            "title": "AI、交互与特殊教育",
+            "description": "继续梳理社会公益与人本项目中的学习体验、离线使用和隐私问题。"
+          },
+          {
+            "title": "游戏设计与开发",
+            "description": "学习如何用叙事、空间、规则与 AI 角色共同支撑可玩的体验。",
+            "href": "/projects/cursed-canvas/",
+            "linkLabel": "查看相关项目"
+          }
+        ]
+      },
+      {
+        "key": "building",
+        "index": "02",
+        "label": "开发",
+        "status": "三项持续开发",
+        "entries": [
+          {
+            "title": "社区医院体检登记系统",
+            "description": "为家人的实际登记流程制作本地优先的 MVP，目前继续完善数据与操作可靠性。",
+            "href": "/projects/community-clinic-registration/",
+            "linkLabel": "查看项目状态"
+          },
+          {
+            "title": "自闭症儿童互动音乐盒",
+            "description": "早期原型阶段，正在探索音乐、触觉反馈与特殊教育场景的结合方式。",
+            "href": "/projects/autism-music-box/",
+            "linkLabel": "查看项目状态"
+          },
+          {
+            "title": "个人网站内容系统",
+            "description": "继续建设双语项目馆藏、写作、时间线与长期维护流程。"
+          }
+        ]
+      },
+      {
+        "key": "reading",
+        "index": "03",
+        "label": "阅读",
+        "status": "近期方向",
+        "entries": [
+          {
+            "title": "技术与工程",
+            "description": "Web 架构、测试方法、离线优先应用与数据可靠性。"
+          },
+          {
+            "title": "教育与人本",
+            "description": "AI 教育、特殊教育、独立生活与真实使用场景。"
+          },
+          {
+            "title": "叙事与艺术",
+            "description": "游戏设计、文学写作与视觉叙事。"
+          }
+        ]
+      }
+    ]
+  },
+  "en": {
+    "updatedDisplay": "23 July 2026",
+    "sections": [
+      {
+        "key": "learning",
+        "index": "01",
+        "label": "Learning",
+        "status": "Ongoing",
+        "entries": [
+          {
+            "title": "AI, interaction, and special education",
+            "description": "Reviewing learning experience, offline use, and privacy questions across social-good and human-centered projects."
+          },
+          {
+            "title": "Game design and development",
+            "description": "Studying how narrative, space, rules, and AI characters can support one playable experience.",
+            "href": "/projects/cursed-canvas/",
+            "linkLabel": "View related project"
+          }
+        ]
+      },
+      {
+        "key": "building",
+        "index": "02",
+        "label": "Building",
+        "status": "Three active projects",
+        "entries": [
+          {
+            "title": "Community Clinic Registration System",
+            "description": "A local-first MVP for my family’s registration workflow, with current work focused on reliable data and operation.",
+            "href": "/projects/community-clinic-registration/",
+            "linkLabel": "View project status"
+          },
+          {
+            "title": "Interactive Music Box for Autistic Children",
+            "description": "An early prototype exploring music, tactile feedback, and special-education contexts.",
+            "href": "/projects/autism-music-box/",
+            "linkLabel": "View project status"
+          },
+          {
+            "title": "Personal website content system",
+            "description": "Building bilingual project, writing, timeline, and long-term maintenance workflows."
+          }
+        ]
+      },
+      {
+        "key": "reading",
+        "index": "03",
+        "label": "Reading",
+        "status": "Recent directions",
+        "entries": [
+          {
+            "title": "Technology and engineering",
+            "description": "Web architecture, testing methods, offline-first applications, and data reliability."
+          },
+          {
+            "title": "Education and human-centered work",
+            "description": "AI in education, special education, independent living, and real use contexts."
+          },
+          {
+            "title": "Narrative and art",
+            "description": "Game design, literary writing, and visual storytelling."
+          }
+        ]
+      }
+    ]
+  }
+}

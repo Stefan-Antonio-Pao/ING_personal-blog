@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LibraryRoom from '../../../components/LibraryRoom.astro';
+import { libraryCopy } from '../../../i18n/library';
+import { getLocalizedLibrary } from '../../../lib/library';
+import { languages, type Language } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return languages.map((language) => ({ params: { lang: language }, props: { language } }));
+}
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const entries = await getLocalizedLibrary(language);
+const text = libraryCopy[language];
+---
+
+<BaseLayout language={language} title={`${text.title} | Stefan Pao`} description={text.lead} canonicalPath={`/${language}/library/`} bodyClass="inner-page library-page">
+  <LibraryRoom language={language} entries={entries} />
+</BaseLayout>
+

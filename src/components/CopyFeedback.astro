@@ -1,0 +1,21 @@
+---
+import { clipboardCopy } from '../i18n/clipboard';
+import type { Language } from '../i18n/ui';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const text = clipboardCopy[language];
+---
+
+<div
+  class="copy-feedback"
+  data-copy-feedback-root
+  data-copy-code-label={text.copyCode}
+  data-page-success={text.pageCopied}
+  data-email-success={text.emailCopied}
+  data-code-success={text.codeCopied}
+  data-copy-failure={text.failed}
+>
+  <p role="status" aria-live="polite" aria-atomic="true" data-copy-feedback></p>
+</div>
+<script is:inline src="/scripts/copy-feedback.js" defer></script>

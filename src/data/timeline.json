@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "range": {
+    "start": "2024-09",
+    "end": "2026-07",
+    "zhDisplay": "2024.09 — 2026.07",
+    "enDisplay": "Sep 2024 — Jul 2026"
+  },
+  "entries": [
+    {
+      "id": "site-content-system",
+      "sortDate": "2026-07",
+      "category": "site",
+      "href": "/",
+      "zh": {
+        "period": "2026.07",
+        "title": "个人网站进入内容系统阶段",
+        "context": "stefanpao.com",
+        "description": "首页和主展厅视觉原型完成；项目馆藏、个人档案、双语简历与 Writing 已建立独立页面。"
+      },
+      "en": {
+        "period": "Jul 2026",
+        "title": "The personal site entered its content-system phase",
+        "context": "stefanpao.com",
+        "description": "The home and archive-hall visual prototypes are complete; Projects, Profile, bilingual résumés, and Writing now have independent pages."
+      }
+    },
+    {
+      "id": "human-centered-work-converged",
+      "sortDate": "2026-05",
+      "category": "projects",
+      "href": "/projects/",
+      "zh": {
+        "period": "2026.05 – 2026.07",
+        "title": "人本 AI 与叙事项目集中形成",
+        "context": "Projects / Research",
+        "description": "完成被诅咒的画布、光语伴读、抑郁症沟通培训，并继续推进互动音乐盒与社区医院登记系统。"
+      },
+      "en": {
+        "period": "May – Jul 2026",
+        "title": "Human-centered AI and narrative work converged",
+        "context": "Projects / Research",
+        "description": "Completed The Cursed Canvas, LumiRead, and Depression Communication Training while continuing the music-box and community-clinic systems."
+      }
+    },
+    {
+      "id": "cs-teaching-assistant",
+      "sortDate": "2025-09",
+      "category": "learning",
+      "zh": {
+        "period": "2025.09 – 2026.06",
+        "title": "计算机科学课程助教",
+        "context": "Wenzhou-Kean University",
+        "description": "参与课程与上机实验答疑，协助定位 Java 程序问题，并累计完成百余次课堂与课后解释。"
+      },
+      "en": {
+        "period": "Sep 2025 – Jun 2026",
+        "title": "Computer Science Teaching Assistant",
+        "context": "Wenzhou-Kean University",
+        "description": "Supported courses and weekly labs, helped debug Java programs, and delivered more than one hundred classroom and after-class explanations."
+      }
+    },
+    {
+      "id": "sra-software-director",
+      "sortDate": "2024-10",
+      "category": "roles",
+      "zh": {
+        "period": "2024.10 – 2026.06",
+        "title": "科学科研协会软件部部长",
+        "context": "WKU SRA",
+        "description": "组织 Web 开发与 Vibe Coding 培训分享，并参与学生科研日的活动设计和技术支持。"
+      },
+      "en": {
+        "period": "Oct 2024 – Jun 2026",
+        "title": "Software Department Director",
+        "context": "WKU Student Research Association",
+        "description": "Organized Web and Vibe Coding training and supported the design and technical delivery of Student Research Day."
+      }
+    },
+    {
+      "id": "dive-into-web-start",
+      "sortDate": "2024-09",
+      "category": "learning",
+      "href": "/projects/dive-into-web/",
+      "zh": {
+        "period": "2024.09 – 2024.10",
+        "title": "开始把“能运行”与“能被理解”分开思考",
+        "context": "Dive Into Web",
+        "description": "参与双语 Web 入门课程建设、测试与校对，成为后来关注教育体验的早期坐标。"
+      },
+      "en": {
+        "period": "Sep – Oct 2024",
+        "title": "Began separating “it runs” from “it can be understood”",
+        "context": "Dive Into Web",
+        "description": "Contributed development, testing, and editing to a bilingual introductory course—an early coordinate for my later interest in educational experience."
+      }
+    }
+  ]
+}

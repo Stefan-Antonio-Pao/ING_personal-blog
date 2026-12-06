@@ -1,0 +1,262 @@
+---
+import type { ArchiveRecord } from '../lib/archive';
+import { archiveCopy } from '../i18n/archive';
+import { copy, otherLanguage, type Language } from '../i18n/ui';
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+import RoomSectionHeader from './RoomSectionHeader.astro';
+import '../styles/archive-lab.css';
+
+interface Props {
+  language: Language;
+  records: ArchiveRecord[];
+  mode?: 'archive' | 'search';
+}
+
+const { language, records, mode = 'archive' } = Astro.props;
+const text = archiveCopy[language];
+const common = copy[language];
+const alternateLanguage = otherLanguage(language);
+const title = mode === 'search' ? text.searchTitle : text.title;
+const lead = mode === 'search' ? text.searchLead : text.lead;
+const route = mode === 'search' ? 'search' : 'archive';
+---
+
+<RoomFrame
+  language={language}
+  activeRoom={route}
+  alternatePath={`/${alternateLanguage}/${route}/`}
+  className={`all-archives all-archives--${mode}`}
+  mainClass="all-archives__main"
+  roomKey={route}
+  attributes={{
+    'data-all-archives': '',
+    'data-result-template': text.resultTemplate,
+    'data-language': language,
+  }}
+>
+  <div slot="field" class="all-archives__field" aria-hidden="true"><i></i><i></i><span></span><b></b></div>
+    <RoomHero
+      className="all-archives__hero"
+      index="10"
+      count={String(records.length).padStart(2, '0')}
+      kicker={text.archiveCode}
+      title={title}
+      lead={lead}
+      railClass="all-archives__rail"
+    >
+      <div slot="aside" class="room-hero__aside all-archives__measure" aria-hidden="true">
+        <span>{String(records.length).padStart(2, '0')}</span>
+        <small>PUBLIC RECORDS</small>
+        <i></i><i></i><i></i>
+      </div>
+    </RoomHero>
+
+    <section class="archive-index" aria-labelledby="archive-search-label">
+      <div class="archive-search" data-responsive-glass hidden>
+        <label id="archive-search-label" for={`archive-query-${mode}`}>{text.searchLabel}</label>
+        <div>
+          <span aria-hidden="true">⌕</span>
+          <input
+            id={`archive-query-${mode}`}
+            type="search"
+            autocomplete="off"
+            placeholder={text.searchPlaceholder}
+            data-archive-query
+          />
+          <button type="button" data-archive-clear hidden>{text.clearSearch}</button>
+          <kbd>⌘ K</kbd>
+        </div>
+        <p data-ui-copy>{text.searchHint}</p>
+      </div>
+
+      <div class="archive-toolbar" hidden>
+        <nav class="archive-filter" aria-label={text.filterLabel}>
+          {text.filters.map((filter, index) => (
+            <button
+              type="button"
+              class={index === 0 ? 'is-active' : ''}
+              data-archive-filter={filter.key}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+            >
+              <span>{String(index).padStart(2, '0')}</span><b>{filter.label}</b><i></i>
+            </button>
+          ))}
+        </nav>
+        <label class="archive-sort">
+          <span>{text.sortLabel}</span>
+          <select data-archive-sort>
+            {text.sorts.map((sort) => <option value={sort.key}>{sort.label}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <p class="archive-result-count" data-archive-count aria-live="polite">
+        {text.resultTemplate.replace('{count}', String(records.length))}
+      </p>
+
+      <ol class="archive-records" data-archive-records>
+        {records.map((record, index) => (
+          <li data-kind={record.kind} data-search={record.searchText}>
+            <a href={record.href}>
+              <span class="archive-record__index">{String(index + 1).padStart(3, '0')}</span>
+              <div class="archive-record__identity">
+                <small>{text.typeLabels[record.kind]} · {record.status}</small>
+                <h2>{record.title}</h2>
+              </div>
+              <p data-readable-copy>{record.summary}</p>
+              <ul aria-label={language === 'zh' ? '主题' : 'Topics'}>
+                {record.topics.slice(0, 3).map((topic) => <li>{topic}</li>)}
+              </ul>
+              <time datetime={record.date.toISOString()}>{record.dateLabel}</time>
+              <b><span>{text.openRecord}</span><i aria-hidden="true">↗</i></b>
+            </a>
+          </li>
+        ))}
+      </ol>
+
+      <div class="archive-empty" data-archive-empty hidden>
+        <span aria-hidden="true">∅</span>
+        <h2>{text.emptyTitle}</h2>
+        <p data-readable-copy>{text.emptyDescription}</p>
+        <button type="button" data-archive-reset>{text.clearSearch}</button>
+      </div>
+    </section>
+
+    {mode === 'archive' && (
+      <section class="archive-related">
+        <RoomSectionHeader kicker={text.relatedLabel} title={text.relatedTitle} />
+        <nav>
+          {text.related.map((item, index) => (
+            <a href={`/${language}${item.href}`} data-responsive-glass>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <div><b>{item.label}</b><p data-readable-copy>{item.description}</p></div>
+              <i aria-hidden="true">↗</i>
+            </a>
+          ))}
+        </nav>
+      </section>
+    )}
+
+    <footer class="all-archives__footer">
+      <span>STEFAN PAO · INDEX {new Date().getFullYear()}</span>
+      <a href={`/${language}/`}>{common.common.returnArchive}<i aria-hidden="true">↖</i></a>
+    </footer>
+</RoomFrame>
+
+<script>
+  const normalizeSearch = (value: string, language: string) => value
+    .normalize('NFKC')
+    .toLocaleLowerCase(language === 'zh' ? 'zh-CN' : 'en-US')
+    .trim();
+
+  document.querySelectorAll<HTMLElement>('[data-all-archives]').forEach((root) => {
+    const query = root.querySelector<HTMLInputElement>('[data-archive-query]');
+    const clear = root.querySelector<HTMLButtonElement>('[data-archive-clear]');
+    const reset = root.querySelector<HTMLButtonElement>('[data-archive-reset]');
+    const count = root.querySelector<HTMLElement>('[data-archive-count]');
+    const empty = root.querySelector<HTMLElement>('[data-archive-empty]');
+    const list = root.querySelector<HTMLOListElement>('[data-archive-records]');
+    const sort = root.querySelector<HTMLSelectElement>('[data-archive-sort]');
+    const searchControls = root.querySelector<HTMLElement>('.archive-search');
+    const toolbar = root.querySelector<HTMLElement>('.archive-toolbar');
+    const filters = [...root.querySelectorAll<HTMLButtonElement>('[data-archive-filter]')];
+    const records = [...(list?.children ?? [])].filter((record): record is HTMLElement => record instanceof HTMLElement);
+    const template = root.dataset.resultTemplate ?? '{count}';
+    const language = root.dataset.language ?? 'en';
+    let activeType = 'all';
+    let analyticsTimer = 0;
+
+    const updateUrl = () => {
+      const url = new URL(window.location.href);
+      const value = query?.value.trim() ?? '';
+      if (value) url.searchParams.set('q', value); else url.searchParams.delete('q');
+      if (activeType !== 'all') url.searchParams.set('type', activeType); else url.searchParams.delete('type');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    };
+
+    const apply = (updateHistory = true) => {
+      const term = normalizeSearch(query?.value ?? '', language);
+      let visible = 0;
+      records.forEach((record) => {
+        const matchesType = activeType === 'all' || record.dataset.kind === activeType;
+        const matchesTerm = !term || (record.dataset.search ?? '').includes(term);
+        record.hidden = !(matchesType && matchesTerm);
+        if (!record.hidden) visible += 1;
+      });
+      if (count) count.textContent = template.replace('{count}', String(visible));
+      if (empty) empty.hidden = visible !== 0;
+      if (clear) clear.hidden = !query?.value;
+      if (updateHistory) updateUrl();
+      window.clearTimeout(analyticsTimer);
+      if (term) {
+        analyticsTimer = window.setTimeout(() => {
+          document.dispatchEvent(new CustomEvent('archive:search-result', { detail: { result: visible > 0 ? 'hit' : 'empty' } }));
+        }, 650);
+      }
+    };
+
+    const sortRecords = () => {
+      const mode = sort?.value ?? 'newest';
+      records.sort((left, right) => {
+        if (mode === 'title') {
+          const leftTitle = left.querySelector('h2')?.textContent ?? '';
+          const rightTitle = right.querySelector('h2')?.textContent ?? '';
+          return leftTitle.localeCompare(rightTitle, language);
+        }
+        const leftDate = Date.parse(left.querySelector('time')?.dateTime ?? '');
+        const rightDate = Date.parse(right.querySelector('time')?.dateTime ?? '');
+        const delta = leftDate - rightDate;
+        return mode === 'oldest' ? delta : -delta;
+      });
+      records.forEach((record) => list?.append(record));
+    };
+
+    const resetAll = () => {
+      if (query) query.value = '';
+      activeType = 'all';
+      filters.forEach((filter) => {
+        const active = filter.dataset.archiveFilter === 'all';
+        filter.classList.toggle('is-active', active);
+        filter.setAttribute('aria-pressed', String(active));
+      });
+      apply();
+      query?.focus();
+    };
+
+    if (!query || !list || !sort || !searchControls || !toolbar || filters.length === 0) return;
+
+    filters.forEach((filter) => filter.addEventListener('click', () => {
+      activeType = filter.dataset.archiveFilter ?? 'all';
+      filters.forEach((item) => {
+        const active = item === filter;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      apply();
+    }));
+    query?.addEventListener('input', () => apply());
+    clear?.addEventListener('click', resetAll);
+    reset?.addEventListener('click', resetAll);
+    sort?.addEventListener('change', sortRecords);
+    document.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
+      const typing = target?.matches('input, textarea, select, [contenteditable="true"]');
+      if ((event.key === '/' && !typing) || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) {
+        event.preventDefault();
+        query?.focus();
+      } else if (event.key === 'Escape' && document.activeElement === query && query?.value) {
+        resetAll();
+      }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const initialQuery = params.get('q');
+    const initialType = params.get('type');
+    if (query && initialQuery) query.value = initialQuery;
+    const initialFilter = filters.find((filter) => filter.dataset.archiveFilter === initialType);
+    if (initialFilter) initialFilter.click(); else apply(false);
+    searchControls.hidden = toolbar.hidden = false;
+  });
+</script>

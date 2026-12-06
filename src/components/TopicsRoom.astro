@@ -1,0 +1,163 @@
+---
+import type { TopicSummary } from '../lib/topics';
+import { topicHref } from '../data/topics';
+import { topicCopy } from '../i18n/topics';
+import { copy, otherLanguage, type Language } from '../i18n/ui';
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+import RoomSectionHeader from './RoomSectionHeader.astro';
+import topicGraphStyles from '../styles/topic-graph-inline.css?raw';
+import '../styles/topics.css';
+
+interface Props {
+  language: Language;
+  topics: TopicSummary[];
+}
+
+const { language, topics } = Astro.props;
+const text = topicCopy[language];
+const ui = copy[language];
+const alternateLanguage = otherLanguage(language);
+const dateFormatter = new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en-GB', { year: 'numeric', month: 'short', day: '2-digit' });
+const visibleTopicKeys = new Set(topics.map((topic) => topic.definition.key));
+const records = new Map(topics.flatMap((topic) => topic.records.map((record) => [record.id, record] as const)));
+const edgeCounts = new Map<string, number>();
+records.forEach((record) => {
+  const keys = record.topicKeys.filter((key) => visibleTopicKeys.has(key)).sort();
+  keys.forEach((source, index) => {
+    keys.slice(index + 1).forEach((target) => {
+      const edgeKey = `${source}|${target}`;
+      edgeCounts.set(edgeKey, (edgeCounts.get(edgeKey) ?? 0) + 1);
+    });
+  });
+});
+const graphEdges = [...edgeCounts.entries()].map(([edge, weight]) => {
+  const [source, target] = edge.split('|');
+  return { source, target, weight };
+});
+const largestRecordCount = Math.max(1, ...topics.map((topic) => topic.records.length));
+const firstTopic = topics[0];
+const graphMeta = (topic: TopicSummary) => (
+  `${text.recordCount(topic.records.length)} · ${topic.kinds.map((kind) => text.recordKinds[kind]).join(' · ')}`
+);
+---
+
+<style is:inline set:html={topicGraphStyles}></style>
+
+<RoomFrame
+  language={language}
+  activeRoom="topics"
+  alternatePath={`/${alternateLanguage}/topics/`}
+  className="topics-room"
+  mainClass="topics-main"
+  attributes={{ 'data-topics-room': '' }}
+>
+  <div slot="field" class="topics-room__field" aria-hidden="true"><i></i><i></i><span></span><b></b></div>
+    <RoomHero
+      className="topics-hero"
+      index="11"
+      count={String(topics.length).padStart(2, '0')}
+      kicker={text.indexCode}
+      title={text.title}
+      lead={text.lead}
+      railClass="topics-hero__rail"
+    >
+      <div slot="aside" class="room-hero__aside topics-hero__orbit" aria-hidden="true">
+        <i></i><i></i><i></i><span>{String(topics.reduce((sum, topic) => sum + topic.records.length, 0)).padStart(2, '0')}</span>
+      </div>
+    </RoomHero>
+
+    {topics.length ? (
+      <section class="topics-atlas" data-topics-atlas data-view="list">
+        <RoomSectionHeader className="topics-atlas__head" kicker="TOPIC ATLAS · 01" title={text.graphTitle} lead={text.graphLead}>
+          <div slot="actions" class="topics-view-switch" role="group" aria-label={text.viewMode}>
+            <button type="button" class="is-active" data-topic-view="list" aria-controls="topic-list-view" aria-pressed="true"><span>01</span>{text.listMode}</button>
+            <button type="button" data-topic-view="graph" aria-controls="topic-graph-view" aria-pressed="false"><span>02</span>{text.graphMode}</button>
+          </div>
+        </RoomSectionHeader>
+
+        <section class="topics-ledger" id="topic-list-view" data-topic-view-panel="list" aria-label={text.listMode}>
+          {topics.map((topic, index) => (
+            <article data-responsive-glass>
+              <div class="topics-ledger__coordinate" aria-hidden="true"><span>{String(index + 1).padStart(2, '0')}</span><i></i></div>
+              <div class="topics-ledger__identity">
+                <p>{topic.definition.key.toUpperCase()}</p>
+                <h2>{topic.definition.label[language]}</h2>
+                <p data-readable-copy>{topic.definition.description[language]}</p>
+              </div>
+              <dl>
+                <div><dt>{text.recordCount(topic.records.length)}</dt><dd>{String(topic.records.length).padStart(2, '0')}</dd></div>
+                <div><dt>{text.kinds}</dt><dd>{topic.kinds.map((kind) => text.recordKinds[kind]).join(' · ')}</dd></div>
+                <div><dt>{text.latest}</dt><dd>{dateFormatter.format(topic.latest)}</dd></div>
+              </dl>
+              <a href={topicHref(language, topic.definition.key)} aria-label={`${text.open}: ${topic.definition.label[language]}`}>
+                <span>{text.open}</span><i aria-hidden="true">↗</i>
+              </a>
+            </article>
+          ))}
+        </section>
+
+        <section
+          class="topics-graph"
+          id="topic-graph-view"
+          data-topic-view-panel="graph"
+          data-topic-graph
+          data-graph-edges={JSON.stringify(graphEdges)}
+          aria-label={text.graphTitle}
+          hidden
+        >
+          <header class="topics-graph__toolbar">
+            <p>{text.graphInstructions}</p>
+            <div class="topics-graph__legend" aria-label={text.kinds}>
+              {Object.entries(text.domains).map(([domain, label]) => <span data-domain={domain}><i></i>{label}</span>)}
+            </div>
+            <div class="topics-graph__controls">
+              <button type="button" data-graph-zoom="out" aria-label={text.zoomOut}>−</button>
+              <button type="button" data-graph-zoom="reset" aria-label={text.resetZoom}><span data-graph-zoom-value>100%</span></button>
+              <button type="button" data-graph-zoom="in" aria-label={text.zoomIn}>＋</button>
+            </div>
+          </header>
+
+          <div class="topics-graph__viewport">
+            <div class="topics-graph__plane" data-graph-plane style="--graph-zoom:1">
+              <canvas data-topic-graph-canvas aria-hidden="true"></canvas>
+              {topics.map((topic) => (
+                <button
+                  type="button"
+                  class="topics-graph__node"
+                  style={`--topic-x:${topic.definition.position.x}%;--topic-y:${topic.definition.position.y}%;--topic-weight:${topic.records.length / largestRecordCount}`}
+                  data-topic-node={topic.definition.key}
+                  data-topic-domain={topic.definition.domain}
+                  data-topic-label={topic.definition.label[language]}
+                  data-topic-description={topic.definition.description[language]}
+                  data-topic-meta={graphMeta(topic)}
+                  data-topic-href={topicHref(language, topic.definition.key)}
+                  aria-label={`${topic.definition.label[language]} · ${text.recordCount(topic.records.length)}`}
+                >
+                  <span>{topic.definition.label[language]}</span>
+                  <small>{String(topic.records.length).padStart(2, '0')}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {firstTopic && (
+            <aside class="topics-graph__summary" data-topic-graph-summary aria-live="polite">
+              <p><span>{text.selectedTopic}</span><i data-graph-summary-domain>{text.domains[firstTopic.definition.domain]}</i></p>
+              <h3 data-graph-summary-title>{firstTopic.definition.label[language]}</h3>
+              <p data-graph-summary-description data-readable-copy>{firstTopic.definition.description[language]}</p>
+              <small data-graph-summary-meta>{graphMeta(firstTopic)}</small>
+              <a href={topicHref(language, firstTopic.definition.key)} data-graph-summary-link data-responsive-glass><span>{text.openSelected}</span><i aria-hidden="true">↗</i></a>
+            </aside>
+          )}
+        </section>
+      </section>
+    ) : <p class="topics-empty">{text.empty}</p>}
+
+    <footer class="topics-footer"><span>STEFAN PAO · TOPICS {new Date().getFullYear()}</span><a href={`/${language}/`}>{ui.common.returnArchive}<i aria-hidden="true">↖</i></a></footer>
+</RoomFrame>
+
+<script>
+  import { initTopicAtlases } from '../scripts/topic-graph';
+  initTopicAtlases();
+</script>

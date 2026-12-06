@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProfileRoom from '../../../components/ProfileRoom.astro';
+import { copy, languages, type Language } from '../../../i18n/ui';
+import { getProfileCopy } from '../../../i18n/profile';
+
+export function getStaticPaths() {
+  return languages.map((language) => ({ params: { lang: language }, props: { language } }));
+}
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const text = getProfileCopy(language);
+---
+
+<BaseLayout language={language} title={`${text.title} | Stefan Pao`} description={copy[language].rooms.profile.description} canonicalPath={`/${language}/profile/`} bodyClass="inner-page profile-page">
+  <ProfileRoom language={language} />
+</BaseLayout>

@@ -1,0 +1,25 @@
+---
+import Site from '../../../layouts/Site.astro';
+import ReadingSections from '../../../components/ReadingSections.astro';
+import NoteMedia from '../../../components/NoteMedia.astro';
+import { languages, notes, type Lang, type Note } from '../../../content';
+import { copyFor } from '../../../content/page-copy';
+import { pathFor } from '../../../lib/site';
+
+export const getStaticPaths = () => languages.flatMap(lang => notes[lang].map(note => ({ params: { lang, slug: note.slug }, props: { lang, note } })));
+const { lang, note } = Astro.props as { lang: Lang; note: Note };
+const t = copyFor(lang);
+const { Content, image } = note;
+---
+<Site {lang} title={note.title} description={note.summary} active="posts" image={image?.src}>
+  <header class="reading-head">
+    <a class="breadcrumb" href={pathFor(lang, 'posts')}><span aria-hidden="true">←</span> {t('posts.title')}</a>
+    <h1>{note.title}</h1>
+    <p class="lead">{note.summary}</p>
+    <p class="meta">{t('site.author')} · <time datetime={note.date}>{note.date}</time></p>
+  </header>
+  {(note.image || note.media) && <NoteMedia {lang} {note} />}
+  <ReadingSections {lang} sections={note.sections} variant="article">
+    <Content />
+  </ReadingSections>
+</Site>

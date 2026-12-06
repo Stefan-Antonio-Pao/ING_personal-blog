@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="80" viewBox="0 0 192 80">
+  <defs>
+    <linearGradient id="horizontal">
+      <stop offset="0" stop-color="#f80000"/>
+      <stop offset=".035" stop-color="#de0000"/>
+      <stop offset=".10" stop-color="#940000"/>
+      <stop offset=".16" stop-color="#800000"/>
+      <stop offset=".84" stop-color="#800000"/>
+      <stop offset=".90" stop-color="#6c0000"/>
+      <stop offset=".965" stop-color="#220000"/>
+      <stop offset="1" stop-color="#080000"/>
+    </linearGradient>
+    <linearGradient id="vertical" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#00fc00"/>
+      <stop offset=".08" stop-color="#00e700"/>
+      <stop offset=".19" stop-color="#00a400"/>
+      <stop offset=".31" stop-color="#008000"/>
+      <stop offset=".69" stop-color="#008000"/>
+      <stop offset=".81" stop-color="#005c00"/>
+      <stop offset=".92" stop-color="#001900"/>
+      <stop offset="1" stop-color="#000400"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="80" fill="url(#horizontal)"/>
+  <rect width="192" height="80" fill="url(#vertical)" style="mix-blend-mode:screen"/>
+</svg>

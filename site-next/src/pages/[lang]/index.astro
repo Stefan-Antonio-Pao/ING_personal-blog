@@ -1,0 +1,56 @@
+---
+import Site from '../../layouts/Site.astro';
+import ProjectTile from '../../components/ProjectTile.astro';
+import NoteRow from '../../components/NoteRow.astro';
+import { languages, notes, pageLayout, projects, type Lang } from '../../content';
+import { copyFor } from '../../content/page-copy';
+import { pathFor } from '../../lib/site';
+
+export const getStaticPaths = () => languages.map(lang => ({ params: { lang }, props: { lang } }));
+const { lang } = Astro.props as { lang: Lang };
+const t = copyFor(lang);
+const postPath = pathFor(lang, 'posts');
+const projectPath = pathFor(lang, 'projects');
+const aboutPath = pathFor(lang, 'profile');
+const intro = t('home.intro');
+const publishedBySlug = new Map(projects[lang].map(project => [project.slug, project]));
+const featured = pageLayout.featuredProjects.flatMap(slug => publishedBySlug.get(slug) ?? []);
+const showFeatured = pageLayout.homeSections.includes('featured') && featured.length > 0;
+const publishedNotes = new Map(notes[lang].map(note => [note.slug, note]));
+const featuredNotes = pageLayout.featuredNotes.flatMap(slug => publishedNotes.get(slug) ?? []);
+---
+<Site {lang} title={t('site.name')} description={intro}>
+  <section class="hero" aria-labelledby="home-title">
+    <h1 id="home-title">{t('site.name')}</h1>
+    <p class="lead">{intro}</p>
+    <div class="actions">
+      <a class="action" href={projectPath}>{t('home.projectsLink')} <span aria-hidden="true">↗</span></a>
+      <a class="text-link" href={aboutPath}>{t('profile.title')}</a>
+    </div>
+  </section>
+  {!showFeatured && <span id="archive-overview" aria-hidden="true"></span>}
+  {pageLayout.homeSections.map(section => section === 'featured' ? (
+    showFeatured && <section id="archive-overview" class="section" aria-labelledby="selected">
+      <div class="section-heading">
+        <h2 id="selected">{t('home.featured')}</h2>
+        <a class="text-link" href={projectPath}>{t('home.allProjectsLink')} <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="project-grid project-grid--featured">
+        {featured.map(project => <ProjectTile {lang} {project} featured />)}
+      </div>
+    </section>
+  ) : (
+    <section class="section featured-content" aria-labelledby="home-notes">
+      <div class="section-heading">
+        <div>
+          <h2 id="home-notes">{pageLayout.featuredNotesTitle[lang]}</h2>
+          <p class="lead">{t('home.postsIntro')}</p>
+        </div>
+        <a class="action action--quiet" href={postPath}>{t('home.postsLink')} <span aria-hidden="true">↗</span></a>
+      </div>
+      {featuredNotes.length > 0 && <div class="featured-note-list">
+        {featuredNotes.map(note => <NoteRow {lang} {note} featured />)}
+      </div>}
+    </section>
+  ))}
+</Site>

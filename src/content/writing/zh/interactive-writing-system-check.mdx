@@ -1,0 +1,50 @@
+---
+language: zh
+translationKey: interactive-writing-system-check
+slug: interactive-writing-system-check
+title: 互动文章系统验证记录
+summary: 用于验证 MDX 内容集合、决策对照、静态后备与双语关联。
+kind: technical
+presentation: standard
+publicationStatus: draft
+disclosure: private
+updatedAt: 2026-07-26
+readingMinutes: 2
+topics: [web-development]
+featured: false
+order: 998
+---
+
+import DecisionStudy from '../../../components/interactive/DecisionStudy.astro';
+
+## 验证范围
+
+这份私有草稿只用于构建检查，不进入公开列表、独立路由或站点索引。
+
+<DecisionStudy
+  id="system-check-rendering"
+  eyebrow="系统检查"
+  title="对照组件的两种呈现状态"
+  instruction="选择一种状态查看对应检查项。"
+  options={[
+    {
+      label: '静态后备',
+      title: '脚本不可用',
+      description: '全部选项保持在初始 HTML 中。',
+      reasons: ['正文不依赖运行时生成。', '打印可以连续输出全部选项。'],
+      result: '核心信息仍然可读。',
+    },
+    {
+      label: '交互增强',
+      title: '脚本可用',
+      description: '选项增强为键盘可操作的单项查看。',
+      reasons: ['状态使用标准无障碍属性。', '选择不写入浏览器存储。'],
+      result: '交互只改变阅读方式，不改变内容。',
+    },
+  ]}
+  conclusion="两种状态应当表达相同的信息。"
+/>
+
+## 双语关联
+
+中英文文件使用相同的内容键、组件顺序与选项数量。

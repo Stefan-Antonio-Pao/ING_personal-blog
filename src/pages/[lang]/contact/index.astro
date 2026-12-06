@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ContactRoom from '../../../components/ContactRoom.astro';
+import { contactCopy } from '../../../i18n/contact';
+import { languages, type Language } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return languages.map((language) => ({ params: { lang: language }, props: { language } }));
+}
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const text = contactCopy[language];
+---
+
+<BaseLayout language={language} title={`${text.title} | Stefan Pao`} description={text.lead} canonicalPath={`/${language}/contact/`} bodyClass="inner-page contact-page">
+  <ContactRoom language={language} />
+</BaseLayout>
+

@@ -1,0 +1,24 @@
+---
+import { copyFor } from '../content/page-copy';
+import { absolute, siteIcon } from '../lib/site';
+const t = copyFor('zh');
+const name = t('site.name');
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; object-src 'none'; base-uri 'none'" />
+    <meta http-equiv="refresh" content="0;url=/zh/" />
+    <link rel="canonical" href={absolute('/zh/')} />
+    <link rel="alternate" hreflang="zh-CN" href={absolute('/zh/')} />
+    <link rel="alternate" hreflang="en" href={absolute('/en/')} />
+    <link rel="alternate" hreflang="x-default" href={absolute('/zh/')} />
+    <link rel="icon" type="image/svg+xml" sizes="any" href={siteIcon} />
+    <title>{name} · {t('site.author')}</title>
+  </head>
+  <body>
+    <main><h1>{name}</h1><p><a href="/zh/">{t('menu.language')}</a> · <a href="/en/" lang="en">{copyFor('en')('menu.language')}</a></p></main>
+  </body>
+</html>

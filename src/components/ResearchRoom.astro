@@ -1,0 +1,65 @@
+---
+import { researchCopy } from '../i18n/research';
+import { otherLanguage, type Language } from '../i18n/ui';
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+import RoomSectionHeader from './RoomSectionHeader.astro';
+import RoomSurface from './RoomSurface.astro';
+import '../styles/research.css';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const text = researchCopy[language];
+const alternateLanguage = otherLanguage(language);
+const localHref = (href: string) => `/${language}${href}`;
+---
+
+<RoomFrame
+  language={language}
+  activeRoom="research"
+  alternatePath={`/${alternateLanguage}/research/`}
+  className="research-room"
+  mainClass="research-main"
+  attributes={{ 'data-research-room': '' }}
+>
+  <div slot="field" class="research-room__field" aria-hidden="true"><i></i><i></i><span></span><b></b></div>
+    <RoomHero
+      className="research-hero"
+      index="07"
+      count="03"
+      kicker={text.archiveCode}
+      title={text.title}
+      lead={text.lead}
+      railClass="research-hero__rail"
+    >
+      <div slot="aside" class="room-hero__aside research-hero__scope" aria-hidden="true"><span>OBSERVE</span><i></i><span>MAKE</span><i></i><span>REFLECT</span></div>
+    </RoomHero>
+
+    <section class="research-directions">
+      {text.directions.map((direction) => (
+        <RoomSurface as="article">
+          <header><span>{direction.index}</span><p>{text.questionLabel}</p></header>
+          <h2>{direction.title}</h2>
+          <p class="research-direction__question" data-readable-copy>{direction.question}</p>
+          <dl>
+            <div><dt>{text.focusLabel}</dt><dd>{direction.focus.map((item) => <span>{item}</span>)}</dd></div>
+            <div><dt>{text.stageLabel}</dt><dd>{direction.stage}</dd></div>
+          </dl>
+          <nav aria-label={text.evidenceLabel}>{direction.evidence.map((item) => <a href={localHref(item.href)} data-responsive-glass><span>{item.label}</span><i aria-hidden="true">↗</i></a>)}</nav>
+        </RoomSurface>
+      ))}
+    </section>
+
+    <section class="research-method">
+      <RoomSectionHeader kicker={text.methodLabel} title={text.methodTitle} />
+      <ol>{text.methods.map((method, index) => <li data-responsive-glass><span>{String(index + 1).padStart(2, '0')}</span><b>{method.verb}</b><h3>{method.title}</h3><p data-readable-copy>{method.description}</p></li>)}</ol>
+    </section>
+
+    <section class="research-contact">
+      <div><p class="section-kicker">{text.contactLabel}</p><h2>{text.contactTitle}</h2><p data-readable-copy>{text.contactDescription}</p></div>
+      <nav class="research-contact__actions" aria-label={text.contactLabel}>
+        <a href={`/${language}/contact/?topic=research-academic`} data-responsive-glass><span>{text.contactAction}</span><i aria-hidden="true">↗</i></a>
+        <a href={`/${language}/contact/?topic=research-academic&intent=request-access`} data-responsive-glass><span>{text.accessAction}</span><i aria-hidden="true">↗</i></a>
+      </nav>
+    </section>
+</RoomFrame>

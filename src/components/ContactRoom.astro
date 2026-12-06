@@ -1,0 +1,288 @@
+---
+import { contactCopy, contactTopics } from '../i18n/contact';
+import { otherLanguage, type Language } from '../i18n/ui';
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+import { clipboardCopy } from '../i18n/clipboard';
+import '../styles/contact.css';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const text = contactCopy[language];
+const alternateLanguage = otherLanguage(language);
+const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contact';
+const email = 'stefanpao@outlook.com';
+const github = 'https://github.com/Stefan-Antonio-Pao';
+const clipboardText = clipboardCopy[language];
+---
+
+<RoomFrame
+  language={language}
+  activeRoom="contact"
+  alternatePath={`/${alternateLanguage}/contact/`}
+  className="contact-room"
+  mainClass="contact-main"
+  attributes={{
+    'data-contact-room': '',
+    'data-contact-endpoint': endpoint,
+    'data-contact-language': language,
+    'data-contact-sending': text.sending,
+    'data-contact-success': text.success,
+    'data-contact-note-success': text.noteSuccess,
+    'data-contact-failure': text.failure,
+    'data-contact-rate-limited': text.rateLimited,
+    'data-contact-access-hint': text.accessMessageHint,
+  }}
+>
+  <div slot="field" class="contact-room__field" aria-hidden="true"><i></i><i></i><span></span><b></b></div>
+    <RoomHero
+      className="contact-hero"
+      index="09"
+      count="↗"
+      kicker={text.archiveCode}
+      title={text.title}
+      lead={text.lead}
+      railClass="contact-hero__rail"
+    >
+      <div slot="aside" class="room-hero__aside contact-hero__coordinate" aria-hidden="true"><span>FROM</span><i></i><span>TO</span><b>STEFAN PAO</b></div>
+    </RoomHero>
+
+    <section class="contact-layout">
+      <form method="post" action={endpoint} data-contact-form data-contact-form-mode="letter" data-contact-ready="false">
+        <header><span>01</span><h2 data-contact-form-title data-letter-label={text.formTitle} data-note-label={text.noteFormTitle}>{text.formTitle}</h2></header>
+        <div class="contact-form__modes" role="group" aria-label={text.modeLabel}>
+          <button type="button" class="is-active" data-contact-mode-button="letter" aria-pressed="true"><span>01</span><b>{text.fullMessageMode}</b></button>
+          <button type="button" data-contact-mode-button="note" aria-pressed="false"><span>02</span><b>{text.privateNoteMode}</b></button>
+        </div>
+        <label data-contact-topic-field>
+          <span>{text.topic}</span>
+          <select name="topic" required data-responsive-glass>
+            {contactTopics.map((topic) => <option value={topic}>{text.topics[topic]}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>{text.name}<small>{text.nameOptional}</small></span>
+          <input name="name" type="text" maxlength="80" autocomplete="name" data-responsive-glass />
+        </label>
+        <label>
+          <span>{text.email}</span>
+          <input name="email" type="email" maxlength="254" autocomplete="email" required data-responsive-glass />
+        </label>
+        <label>
+          <span>{text.message}<small data-contact-message-hint data-letter-label={text.messageHint} data-note-label={text.noteMessageHint}>{text.messageHint}</small></span>
+          <textarea name="message" minlength="20" maxlength="4000" rows="9" required data-contact-message data-responsive-glass></textarea>
+        </label>
+        <p class="contact-access-context" data-contact-access-context hidden>{text.accessContext}</p>
+        <label class="contact-honeypot" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+        <label class="contact-consent"><input name="consent" type="checkbox" required /><span>{text.consent}</span></label>
+        <p class="contact-privacy" data-readable-copy>{text.privacy} <a href={`/${language}/privacy/`}>{text.privacyAction}<span aria-hidden="true"> ↗</span></a></p>
+        <button type="submit" disabled data-letter-label={text.send} data-note-label={text.sendNote} data-responsive-glass><span data-contact-submit-label>{text.send}</span><i aria-hidden="true">↗</i></button>
+        <p class="contact-feedback" data-contact-feedback aria-live="polite"></p>
+      </form>
+
+      <aside class="contact-direct">
+        <span>02</span><h2>{text.directTitle}</h2><p data-readable-copy>{text.directDescription}</p>
+        <nav>
+          <div class="contact-direct__method">
+            <a href={`mailto:${email}`} data-responsive-glass><span><small>EMAIL</small>{text.emailAction}<b>{email}</b></span><i aria-hidden="true">↗</i></a>
+            <button type="button" data-copy-text={email} data-copy-kind="email" data-responsive-glass><span>{clipboardText.copyEmail}</span><i aria-hidden="true">⧉</i></button>
+          </div>
+          <a href={github} target="_blank" rel="noreferrer" data-responsive-glass><span><small>GITHUB</small>{text.githubAction}<b>@Stefan-Antonio-Pao</b></span><i aria-hidden="true">↗</i></a>
+        </nav>
+      </aside>
+    </section>
+</RoomFrame>
+
+<style is:inline>
+  .contact-form__modes {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--line);
+  }
+
+  .contact-form__modes button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: .8rem;
+    min-height: 3.7rem;
+    padding: 0 1rem;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    text-align: left;
+    transition: color .25s ease, background .45s var(--ease-smooth);
+  }
+
+  .contact-form__modes button:last-child {
+    border-right: 0;
+  }
+
+  .contact-form__modes button span {
+    color: var(--text-faint);
+    font: .44rem/1 var(--font-mono);
+  }
+
+  .contact-form__modes button b {
+    font: 400 .62rem/1.3 var(--font-ui);
+    letter-spacing: .08em;
+  }
+
+  .contact-form__modes button:hover,
+  .contact-form__modes button:focus-visible,
+  .contact-form__modes button.is-active {
+    background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent);
+    color: var(--text);
+    outline: 0;
+  }
+
+  .contact-layout form[data-contact-form-mode="note"] [data-contact-topic-field] {
+    display: none;
+  }
+
+  .contact-layout form[data-contact-form-mode="note"] textarea {
+    min-height: 9rem;
+  }
+
+  .contact-access-context {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+    border-inline-start: 1px solid var(--metal);
+    background: color-mix(in srgb, var(--glass) 42%, transparent);
+    color: var(--text-muted);
+    font: .7rem/1.75 var(--font-ui);
+  }
+
+  .contact-access-context[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 620px) {
+    .contact-form__modes {
+      grid-column: 1 !important;
+    }
+
+    .contact-form__modes button {
+      min-height: 3.4rem;
+      padding-inline: .75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-form__modes button {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-contact-room]').forEach((room) => {
+    const form = room.querySelector<HTMLFormElement>('[data-contact-form]');
+    const feedback = room.querySelector<HTMLElement>('[data-contact-feedback]');
+    const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const submitLabel = room.querySelector<HTMLElement>('[data-contact-submit-label]');
+    const formTitle = form?.querySelector<HTMLElement>('[data-contact-form-title]');
+    const message = form?.querySelector<HTMLTextAreaElement>('[data-contact-message]');
+    const messageHint = form?.querySelector<HTMLElement>('[data-contact-message-hint]');
+    const accessContext = form?.querySelector<HTMLElement>('[data-contact-access-context]');
+    const topicSelect = form?.elements.namedItem('topic');
+    const modeButtons = [...(form?.querySelectorAll<HTMLButtonElement>('[data-contact-mode-button]') ?? [])];
+    if (!form || !feedback || !submit || !submitLabel || !formTitle || !message || !messageHint || !accessContext || !(topicSelect instanceof HTMLSelectElement)) return;
+
+    let currentMode = 'letter';
+    let previousTopic = topicSelect.value;
+    const params = new URLSearchParams(location.search);
+    const requestsAccess = params.get('intent') === 'request-access';
+    const idleSubmitLabel = () => currentMode === 'note' ? submit.dataset.noteLabel ?? '' : submit.dataset.letterLabel ?? '';
+    const applyMode = (mode: string) => {
+      currentMode = mode === 'note' ? 'note' : 'letter';
+      form.dataset.contactFormMode = currentMode;
+      if (currentMode === 'note') {
+        previousTopic = topicSelect.disabled ? previousTopic : topicSelect.value;
+        topicSelect.value = 'personal-message';
+        topicSelect.disabled = true;
+        message.maxLength = 360;
+        message.rows = 6;
+        formTitle.textContent = formTitle.dataset.noteLabel ?? '';
+        messageHint.textContent = messageHint.dataset.noteLabel ?? '';
+      } else {
+        topicSelect.disabled = false;
+        topicSelect.value = previousTopic;
+        message.maxLength = 4000;
+        message.rows = 9;
+        formTitle.textContent = formTitle.dataset.letterLabel ?? '';
+        messageHint.textContent = requestsAccess ? room.dataset.contactAccessHint ?? messageHint.dataset.letterLabel ?? '' : messageHint.dataset.letterLabel ?? '';
+      }
+      accessContext.hidden = currentMode !== 'letter' || !requestsAccess;
+      submitLabel.textContent = idleSubmitLabel();
+      modeButtons.forEach((button) => {
+        const active = button.dataset.contactModeButton === currentMode;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    };
+
+    const topic = params.get('topic');
+    if (topic && [...topicSelect.options].some((option) => option.value === topic)) {
+      topicSelect.value = topic;
+      previousTopic = topic;
+    }
+    topicSelect.addEventListener('change', () => {
+      if (currentMode === 'letter') previousTopic = topicSelect.value;
+    });
+    modeButtons.forEach((button) => button.addEventListener('click', () => {
+      applyMode(button.dataset.contactModeButton ?? 'letter');
+      message.focus();
+    }));
+    applyMode(params.get('mode') ?? 'letter');
+    form.dataset.contactReady = 'true';
+    submit.disabled = false;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      submit.disabled = true;
+      submitLabel.textContent = room.dataset.contactSending ?? idleSubmitLabel();
+      feedback.textContent = '';
+      feedback.className = 'contact-feedback';
+      const data = new FormData(form);
+      const payload = {
+        locale: room.dataset.contactLanguage,
+        topic: currentMode === 'note' ? 'personal-message' : data.get('topic'),
+        name: data.get('name'),
+        email: data.get('email'),
+        message: data.get('message'),
+        website: data.get('website'),
+        consent: data.get('consent') === 'on',
+      };
+      const request = new AbortController();
+      const timeout = window.setTimeout(() => request.abort(), 15000);
+
+      try {
+        const response = await fetch(room.dataset.contactEndpoint ?? '/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: request.signal,
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.code === 'rate_limited' ? 'rate_limited' : 'failed');
+        form.reset();
+        applyMode(currentMode);
+        feedback.textContent = currentMode === 'note' ? room.dataset.contactNoteSuccess ?? '' : room.dataset.contactSuccess ?? '';
+        feedback.classList.add('is-success');
+      } catch (error) {
+        feedback.textContent = error instanceof Error && error.message === 'rate_limited' ? room.dataset.contactRateLimited ?? '' : room.dataset.contactFailure ?? '';
+        feedback.classList.add('is-error');
+      } finally {
+        window.clearTimeout(timeout);
+        submit.disabled = false;
+        submitLabel.textContent = idleSubmitLabel();
+      }
+    });
+  });
+</script>

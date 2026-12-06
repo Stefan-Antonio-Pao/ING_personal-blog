@@ -1,0 +1,25 @@
+---
+import ChangelogRoom from '../../../components/ChangelogRoom.astro';
+import { changelogCopy } from '../../../i18n/changelog';
+import { languages, type Language } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getLocalizedChangelog } from '../../../lib/changelog';
+
+export function getStaticPaths() {
+  return languages.map((language) => ({ params: { lang: language }, props: { language } }));
+}
+
+const { language } = Astro.props as { language: Language };
+const text = changelogCopy[language];
+const entries = await getLocalizedChangelog(language);
+---
+
+<BaseLayout
+  language={language}
+  title={`${text.title} | Stefan Pao`}
+  description={text.lead}
+  canonicalPath={`/${language}/changelog/`}
+  bodyClass="inner-page changelog-page"
+>
+  <ChangelogRoom language={language} entries={entries} />
+</BaseLayout>

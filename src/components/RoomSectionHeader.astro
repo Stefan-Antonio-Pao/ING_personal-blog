@@ -1,0 +1,34 @@
+---
+interface Props {
+  kicker: string;
+  title: string;
+  titleId?: string;
+  lead?: string;
+  className?: string;
+  layout?: 'split' | 'stacked';
+  size?: 'major' | 'compact';
+}
+
+const {
+  kicker,
+  title,
+  titleId,
+  lead,
+  className = '',
+  layout = 'split',
+  size = 'major',
+} = Astro.props;
+const hasActions = Astro.slots.has('actions');
+---
+
+<header
+  class:list={['room-section-header', `room-section-header--${layout}`, `room-section-header--${size}`, className]}
+  data-room-section-header
+>
+  <p class="section-kicker room-kicker">{kicker}</p>
+  <div class="room-section-header__copy">
+    <h2 id={titleId}>{title}</h2>
+    {lead && <p data-readable-copy>{lead}</p>}
+  </div>
+  {hasActions && <div class="room-section-header__actions"><slot name="actions" /></div>}
+</header>

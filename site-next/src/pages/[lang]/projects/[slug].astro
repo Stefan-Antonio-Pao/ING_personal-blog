@@ -1,0 +1,45 @@
+---
+import Site from '../../../layouts/Site.astro';
+import ReadingSections from '../../../components/ReadingSections.astro';
+import { languages, projects, projectStatusLabels, type Lang, type Project } from '../../../content';
+import { copyFor } from '../../../content/page-copy';
+import { pathFor } from '../../../lib/site';
+
+export const getStaticPaths = () => languages.flatMap(lang => projects[lang].map(project => ({ params: { lang, slug: project.slug }, props: { lang, project } })));
+const { lang, project } = Astro.props as { lang: Lang; project: Project };
+const t = copyFor(lang);
+---
+<Site {lang} title={project.title} description={project.summary} active="projects" image={project.image?.src}>
+  <header class="case-top">
+    <div>
+      <a class="breadcrumb" href={pathFor(lang, 'projects')}><span aria-hidden="true">←</span> {t('projects.back')}</a>
+      <h1>{project.title}</h1>
+      <p class="lead">{project.summary}</p>
+    </div>
+    <dl class="case-data">
+      <div><dt>{t('projects.role')}</dt><dd>{project.role}</dd></div>
+      <div><dt>{t('projects.period')}</dt><dd>{project.period} · {projectStatusLabels[project.status][lang]}</dd></div>
+    </dl>
+  </header>
+  {project.image && <figure class="case-art">
+    <img src={project.image.src} alt={project.image.alt} width={project.image.width} height={project.image.height} />
+    <figcaption>{project.image.alt}</figcaption>
+  </figure>}
+  <ReadingSections {lang} sections={project.sections}>
+    {project.evidence.length > 0 && <section>
+      <h2>{t('projects.evidence')}</h2>
+      <dl class="project-evidence">
+        {project.evidence.map(item => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+      </dl>
+    </section>}
+    {project.links.length > 0 && <div class="actions">
+      {project.links.map(({ label, url }) => <a class="action action--quiet" href={url}>{label} <span aria-hidden="true">↗</span></a>)}
+    </div>}
+  </ReadingSections>
+</Site>
+<style>
+  .project-evidence { display: grid; gap: .8rem; }
+  .project-evidence div { display: grid; gap: .15rem; }
+  .project-evidence dt { color: var(--muted); font-size: .84rem; font-weight: 620; }
+  .project-evidence dd { margin: 0; font-family: var(--serif); overflow-wrap: anywhere; }
+</style>

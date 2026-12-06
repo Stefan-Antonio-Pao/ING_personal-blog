@@ -1,0 +1,66 @@
+---
+import type { Language } from '../i18n/ui';
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+---
+
+<div
+  class="subhall-loading"
+  data-subhall-loading
+  data-phase-document={language === 'zh' ? '正在整理展厅结构' : 'Arranging the room'}
+  data-phase-assets={language === 'zh' ? '正在显影文字与素材' : 'Revealing type and media'}
+  data-phase-ready={language === 'zh' ? '展厅已经就绪' : 'The room is ready'}
+  role="status"
+  aria-live="polite"
+  aria-label={language === 'zh' ? '展厅加载中' : 'Loading the room'}
+>
+  <div class="subhall-loading__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="subhall-loading__mark" aria-hidden="true"><i></i><i></i><span>SP</span></div>
+  <p data-subhall-loading-label>{language === 'zh' ? '正在开启展厅' : 'Opening the room'}</p>
+  <div class="subhall-loading__progress">
+    <span class="subhall-loading__line" aria-hidden="true"><i data-subhall-loading-bar></i></span>
+    <strong><b data-subhall-loading-value>0</b><small>%</small></strong>
+  </div>
+  <small>{language === 'zh' ? '光线 · 文字 · 空间' : 'LIGHT · TYPE · SPACE'}</small>
+</div>
+
+<script>
+  import { criticalReady } from '../scripts/critical-ready';
+  const loader = document.querySelector<HTMLElement>('[data-subhall-loading]');
+  if (loader) {
+    const label = loader.querySelector<HTMLElement>('[data-subhall-loading-label]');
+    const bar = loader.querySelector<HTMLElement>('[data-subhall-loading-bar]');
+    const value = loader.querySelector<HTMLElement>('[data-subhall-loading-value]');
+    let progress = 0;
+    const updateProgress = (next: number, phase?: string) => {
+      progress = Math.max(progress, Math.min(100, next));
+      if (bar) bar.style.width = `${progress}%`;
+      if (value) value.textContent = String(Math.round(progress));
+      if (label && phase) label.textContent = phase;
+    };
+
+    updateProgress(8);
+    const documentReady = () => {
+      updateProgress(34, loader.dataset.phaseDocument);
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', documentReady, { once: true });
+    } else {
+      documentReady();
+    }
+
+    // Module scripts run after blocking stylesheets. Do not hold readable HTML
+    // behind window.load, offscreen media, or a decorative minimum duration.
+    criticalReady().then(() => {
+      updateProgress(100, loader.dataset.phaseReady);
+      loader.classList.add('is-complete');
+      document.documentElement.classList.remove('subhall-pending');
+      document.dispatchEvent(new Event('archive:room-ready'));
+      window.setTimeout(() => loader.remove(), 220);
+    });
+  }
+</script>

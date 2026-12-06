@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TopicsRoom from '../../../components/TopicsRoom.astro';
+import { topicCopy } from '../../../i18n/topics';
+import { getTopicSummaries } from '../../../lib/topics';
+import { languages, type Language } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return languages.map((language) => ({ params: { lang: language }, props: { language } }));
+}
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const text = topicCopy[language];
+const topics = await getTopicSummaries(language);
+---
+
+<BaseLayout language={language} title={`${text.title} | Stefan Pao`} description={text.lead} canonicalPath={`/${language}/topics/`} bodyClass="inner-page topics-page">
+  <TopicsRoom language={language} topics={topics} />
+</BaseLayout>

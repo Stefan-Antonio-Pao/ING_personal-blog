@@ -1,0 +1,38 @@
+.topics-graph{display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,.31fr);border:1px solid var(--line);background:linear-gradient(145deg,color-mix(in srgb,var(--glass) 30%,transparent),color-mix(in srgb,var(--surface) 20%,transparent));box-shadow:inset 0 1px 0 var(--glass-highlight)}
+.topics-graph[hidden]{display:none}
+.topics-graph__toolbar{grid-column:1/-1;display:grid;grid-template-columns:minmax(15rem,1fr) auto auto;gap:2rem;align-items:center;min-height:5.5rem;padding:1rem 1.25rem;border-bottom:1px solid var(--line)}
+.topics-graph__toolbar>p{max-width:35rem;margin:0;color:var(--text-muted);font:.75rem/1.65 var(--font-reading)}
+.topics-graph__legend{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.55rem 1rem;color:var(--text-faint);font:.44rem/1 var(--font-ui);letter-spacing:.04em}
+.topics-graph__legend span{display:flex;align-items:center;gap:.42rem}
+.topics-graph__legend i{width:.45rem;height:.45rem;border-radius:50%;background:var(--topic-color);box-shadow:0 0 .7rem color-mix(in srgb,var(--topic-color) 45%,transparent)}
+.topics-graph__controls{display:grid;grid-template-columns:2.5rem 4rem 2.5rem;border:1px solid var(--line)}
+.topics-graph__controls button{display:grid;place-items:center;min-height:2.5rem;padding:0;border:0;border-right:1px solid var(--line);background:transparent;color:var(--text-muted);cursor:pointer;font:.72rem/1 var(--font-mono)}
+.topics-graph__controls button:last-child{border-right:0}
+.topics-graph__controls button:hover,.topics-graph__controls button:focus-visible{outline:0;background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--text)}
+.topics-graph__controls span{font-size:.45rem}
+.topics-graph__viewport{position:relative;min-height:43rem;overflow:hidden;border-right:1px solid var(--line);background:radial-gradient(circle at 50% 48%,color-mix(in srgb,var(--accent-deep) 10%,transparent),transparent 24rem),linear-gradient(color-mix(in srgb,var(--line) 24%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 24%,transparent) 1px,transparent 1px);background-size:auto,4rem 4rem,4rem 4rem}
+.topics-graph__plane{position:absolute;inset:0;transform:scale(var(--graph-zoom,1));transform-origin:center;transition:transform .6s var(--ease-cinematic)}
+.topics-graph__plane canvas{position:absolute;inset:0;pointer-events:none}
+.topics-graph__node{--topic-color:#b8b0ff;position:absolute;z-index:1;left:var(--topic-x);top:var(--topic-y);display:grid;place-items:center;gap:.35rem;width:clamp(4.8rem,calc(4.6rem + var(--topic-weight)*2.5rem),7.1rem);aspect-ratio:1;padding:.6rem;border:1px solid color-mix(in srgb,var(--topic-color) 44%,var(--line));border-radius:50%;background:radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--topic-color) 17%,transparent),color-mix(in srgb,var(--surface) 92%,transparent) 70%);box-shadow:inset 0 1px 0 var(--glass-highlight),0 0 1.7rem color-mix(in srgb,var(--topic-color) 8%,transparent);color:var(--text-muted);cursor:pointer;text-align:center;transform:translate(-50%,-50%);transition:color .35s ease,border-color .55s var(--ease-smooth),box-shadow .55s var(--ease-smooth),scale .55s var(--ease-smooth)}
+.topics-graph__legend [data-domain="care"],.topics-graph__node[data-topic-domain="care"]{--topic-color:#c6a66a}
+.topics-graph__legend [data-domain="learning"],.topics-graph__node[data-topic-domain="learning"]{--topic-color:#b8b0ff}
+.topics-graph__legend [data-domain="creation"],.topics-graph__node[data-topic-domain="creation"]{--topic-color:#78c8d8}
+.topics-graph__legend [data-domain="systems"],.topics-graph__node[data-topic-domain="systems"]{--topic-color:#8f82d8}
+.topics-graph__node span{max-width:6.2rem;font:400 clamp(.72rem,1vw,.92rem)/1.15 var(--font-display)}
+.topics-graph__node small{color:var(--topic-color);font:.42rem/1 var(--font-mono)}
+.topics-graph__node:hover,.topics-graph__node:focus-visible,.topics-graph__node.is-active{z-index:2;outline:0;border-color:var(--topic-color);box-shadow:inset 0 1px 0 var(--glass-highlight),0 0 2.8rem color-mix(in srgb,var(--topic-color) 24%,transparent);color:var(--text);scale:1.08}
+.topics-graph__node.is-connected:not(.is-active){border-color:color-mix(in srgb,var(--topic-color) 68%,var(--line));box-shadow:0 0 1.4rem color-mix(in srgb,var(--topic-color) 13%,transparent)}
+.topics-graph__summary{align-self:stretch;display:flex;flex-direction:column;min-width:0;padding:2.5rem 2rem;background:linear-gradient(180deg,color-mix(in srgb,var(--glass-highlight) 6%,transparent),transparent)}
+.topics-graph__summary>p:first-child{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:0;color:var(--text-faint);font:.44rem/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase}
+.topics-graph__summary>p:first-child i{color:var(--metal);font-style:normal}
+.topics-graph__summary h3{margin:2.1rem 0 0;font:400 clamp(2.6rem,4vw,4.4rem)/.9 var(--font-display);letter-spacing:-.045em}
+.topics-graph__summary>p:nth-of-type(2){margin:1.5rem 0 0;color:var(--text-muted);font:.9rem/1.8 var(--font-reading)}
+.topics-graph__summary>small{margin:1.5rem 0 0;color:var(--text-faint);font:.46rem/1.6 var(--font-ui)}
+.topics-graph__summary>a{display:flex;align-items:center;justify-content:space-between;min-height:3.6rem;margin-top:auto;padding:0 1rem;border:1px solid var(--line);color:var(--text);font:.53rem/1 var(--font-ui);letter-spacing:.05em}
+.topics-graph__summary>a i{color:var(--metal);font-style:normal}
+html[data-theme="day"] .topics-atlas{--topic-edge:rgba(120,71,67,.16);--topic-edge-active:rgba(143,80,64,.66)}
+html[data-theme="day"] .topics-graph__legend [data-domain="care"],html[data-theme="day"] .topics-graph__node[data-topic-domain="care"]{--topic-color:#9a5f50}
+html[data-theme="day"] .topics-graph__legend [data-domain="learning"],html[data-theme="day"] .topics-graph__node[data-topic-domain="learning"]{--topic-color:#a87361}
+html[data-theme="day"] .topics-graph__legend [data-domain="creation"],html[data-theme="day"] .topics-graph__node[data-topic-domain="creation"]{--topic-color:#b88770}
+html[data-theme="day"] .topics-graph__legend [data-domain="systems"],html[data-theme="day"] .topics-graph__node[data-topic-domain="systems"]{--topic-color:#7c4f49}
+@media(max-width:1100px){.topics-graph{grid-template-columns:1fr}.topics-graph__viewport{border-right:0;border-bottom:1px solid var(--line)}.topics-graph__summary{min-height:19rem}.topics-graph__summary>a{width:min(100%,18rem);margin-top:2rem}.topics-graph__toolbar{grid-template-columns:1fr auto}.topics-graph__legend{grid-column:1}.topics-graph__controls{grid-column:2;grid-row:1/3}}

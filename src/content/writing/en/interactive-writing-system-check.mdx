@@ -1,0 +1,50 @@
+---
+language: en
+translationKey: interactive-writing-system-check
+slug: interactive-writing-system-check
+title: Interactive Writing System Check
+summary: Verifies the MDX collection, decision study, static fallback, and bilingual relationship.
+kind: technical
+presentation: standard
+publicationStatus: draft
+disclosure: private
+updatedAt: 2026-07-26
+readingMinutes: 2
+topics: [web-development]
+featured: false
+order: 998
+---
+
+import DecisionStudy from '../../../components/interactive/DecisionStudy.astro';
+
+## Check scope
+
+This private draft is used only for build checks. It is excluded from public lists, routes, and indexes.
+
+<DecisionStudy
+  id="system-check-rendering"
+  eyebrow="System check"
+  title="Two rendering states of the comparison"
+  instruction="Choose a state to inspect its checks."
+  options={[
+    {
+      label: 'Static fallback',
+      title: 'Scripts unavailable',
+      description: 'Every option remains in the initial HTML.',
+      reasons: ['The body is not generated at runtime.', 'Print can output every option in sequence.'],
+      result: 'The core information remains readable.',
+    },
+    {
+      label: 'Interactive enhancement',
+      title: 'Scripts available',
+      description: 'The options become a keyboard-operable single-item view.',
+      reasons: ['State uses standard accessibility attributes.', 'Selection is not written to browser storage.'],
+      result: 'Interaction changes the reading method, not the content.',
+    },
+  ]}
+  conclusion="Both states must express the same information."
+/>
+
+## Bilingual relationship
+
+The Chinese and English files use the same content key, component order, and option count.

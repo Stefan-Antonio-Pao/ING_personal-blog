@@ -1,0 +1,288 @@
+/* Shared room primitives. Page-specific files may shape the environment, never the reading rules. */
+:root {
+  --room-inline: clamp(1.375rem, 5vw, 4rem);
+  --room-max: 88rem;
+  --room-measure: 68ch;
+  --room-measure-wide: 76ch;
+  --type-micro: .7rem;
+  --type-label: .76rem;
+  --type-ui: .82rem;
+  --type-copy: max(16px, clamp(1rem, .96rem + .16vw, 1.1rem));
+  --type-lead: max(16px, clamp(1.08rem, 1rem + .36vw, 1.32rem));
+  --leading-copy: 1.82;
+  --leading-lead: 1.86;
+  --text-readable: color-mix(in srgb, var(--text) 72%, var(--page-bg));
+  --text-secondary: color-mix(in srgb, var(--text) 66%, var(--page-bg));
+  --surface-readable: color-mix(in srgb, var(--glass-strong) 90%, var(--surface));
+}
+
+html[data-theme="day"] {
+  --text-readable: color-mix(in srgb, var(--text) 82%, var(--page-bg));
+  --text-secondary: color-mix(in srgb, var(--text) 72%, var(--page-bg));
+}
+
+@media (prefers-color-scheme: light) {
+  html[data-theme="system"] {
+    --text-readable: color-mix(in srgb, var(--text) 82%, var(--page-bg));
+    --text-secondary: color-mix(in srgb, var(--text) 72%, var(--page-bg));
+  }
+}
+
+.room-shell {
+  position: relative;
+  min-height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.room-shell > .room-main {
+  position: relative;
+  z-index: 1;
+  width: min(calc(100% - (2 * var(--room-inline))), var(--room-max));
+  margin-inline: auto;
+  padding-bottom: clamp(5rem, 8vw, 8rem);
+}
+
+.room-main:focus { outline: none; }
+
+.room-kicker,
+.room-main .section-kicker {
+  color: var(--metal);
+  font-size: var(--type-micro);
+  line-height: 1.45;
+  letter-spacing: .16em;
+  text-wrap: pretty;
+}
+
+[data-room-hero].room-hero {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) minmax(14rem, .34fr);
+  gap: clamp(2rem, 5vw, 6rem);
+  align-items: center;
+  min-height: clamp(34rem, 74svh, 49rem);
+  padding: clamp(6rem, 9vw, 8rem) 0 clamp(4.5rem, 7vw, 6rem);
+  border-bottom: 1px solid var(--line);
+}
+
+[data-room-hero].room-hero--single {
+  grid-template-columns: 3rem minmax(0, 1fr);
+}
+
+[data-room-hero].room-hero--detail {
+  min-height: auto;
+  padding-top: clamp(6rem, 9vw, 9rem);
+}
+
+[data-room-hero].room-hero--compact {
+  min-height: clamp(27rem, 58svh, 38rem);
+}
+
+[data-room-hero] > .room-hero__rail {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: .5rem 0;
+  color: var(--text-secondary);
+  font: var(--type-micro)/1 var(--font-mono);
+  letter-spacing: .08em;
+}
+
+[data-room-hero] > .room-hero__rail > span { color: var(--metal); }
+[data-room-hero] > .room-hero__rail > i {
+  width: 1px;
+  min-height: 9rem;
+  flex: 1;
+  background: linear-gradient(var(--metal), var(--line), transparent);
+}
+
+[data-room-hero] > .room-hero__copy { max-width: 58rem; }
+[data-room-hero] > .room-hero__copy > h1 {
+  max-width: 12ch;
+  margin: .8rem 0 0;
+  color: var(--text);
+  font: 400 clamp(4.4rem, 8.6vw, 8.7rem)/.86 var(--font-display);
+  letter-spacing: -.065em;
+  text-wrap: balance;
+}
+
+[data-room-hero] .room-hero__lead {
+  max-width: var(--room-measure);
+  margin: 2.35rem 0 0;
+  color: var(--text-readable);
+  font: var(--type-lead)/var(--leading-lead) var(--font-reading);
+  letter-spacing: .006em;
+  text-wrap: pretty;
+}
+
+[data-room-hero] > .room-hero__aside {
+  min-width: 0;
+  align-self: center;
+}
+
+[data-room-section-header].room-section-header {
+  display: grid;
+  grid-template-columns: minmax(11rem, .55fr) minmax(0, 1.45fr);
+  gap: clamp(2.5rem, 7vw, 8rem);
+  align-items: start;
+  margin-bottom: clamp(2.75rem, 5vw, 5rem);
+}
+
+[data-room-section-header].room-section-header--stacked {
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+}
+
+[data-room-section-header] > .room-kicker { margin-top: .72rem; }
+[data-room-section-header] h2 {
+  max-width: 14ch;
+  margin: 0;
+  color: var(--text);
+  font: 400 clamp(3.25rem, 5.8vw, 6.25rem)/.94 var(--font-display);
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+
+[data-room-section-header].room-section-header--compact h2 {
+  max-width: 18ch;
+  font-size: clamp(2.25rem, 3.8vw, 4rem);
+  line-height: 1;
+  letter-spacing: -.035em;
+}
+
+[data-room-section-header] [data-readable-copy] {
+  max-width: var(--room-measure);
+  margin: 1.35rem 0 0;
+  color: var(--text-readable);
+  font: var(--type-copy)/var(--leading-copy) var(--font-reading);
+  text-wrap: pretty;
+}
+
+[data-room-surface].room-surface {
+  --glass-x: 50%;
+  --glass-y: 50%;
+  --glass-intensity: 0;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  color: var(--text-readable);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-highlight) 72%, transparent), 0 1.25rem 3.75rem color-mix(in srgb, var(--glass-shadow) 72%, transparent);
+}
+
+[data-room-surface].room-surface--glass {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--glass-highlight) 7%, transparent), var(--surface-readable));
+  backdrop-filter: blur(1.7rem) saturate(1.26);
+  -webkit-backdrop-filter: blur(1.7rem) saturate(1.26);
+}
+
+[data-room-surface].room-surface--quiet { background: color-mix(in srgb, var(--glass) 60%, transparent); }
+[data-room-surface].room-surface--paper { background: color-mix(in srgb, var(--surface) 88%, var(--page-bg)); }
+
+.room-shell .room-main [data-readable-copy],
+.room-shell .room-main :where(.room-copy, .room-prose, .prose, [class*="__prose"]) {
+  max-width: var(--room-measure-wide);
+  color: var(--text-readable);
+  font-family: var(--font-reading);
+  font-size: var(--type-copy);
+  line-height: var(--leading-copy);
+  text-wrap: pretty;
+}
+
+.room-shell .room-main [data-readable-label] {
+  color: var(--text-secondary);
+  font-size: max(14px, .875rem);
+  line-height: 1.55;
+}
+
+.room-shell .room-main [data-ui-copy] {
+  font-size: max(11px, var(--type-micro));
+  line-height: 1.5;
+}
+
+.room-shell [data-room-hero].room-hero .room-hero__lead[data-readable-copy] {
+  max-width: var(--room-measure);
+  margin-top: 2.35rem;
+  color: var(--text-readable);
+  font-family: var(--font-reading);
+  font-size: var(--type-lead);
+  line-height: var(--leading-lead);
+}
+
+.room-main :where(button, a, input, select, textarea, summary) {
+  text-underline-offset: .22em;
+}
+
+[data-room-shell] .room-main :is(a, button, select, summary) {
+  font-size: max(11px, var(--type-ui)) !important;
+  line-height: 1.4 !important;
+}
+
+[data-room-shell] .room-main :is(a, button, select, summary)
+  :where(span, b, small, em, dt, dd, li, time):not([data-readable-copy]):not([data-readable-label]) {
+  font-size: max(11px, 1em) !important;
+  line-height: 1.4 !important;
+}
+
+.room-main :where(small, time),
+.room-main :where([class$="__index"], [class$="__number"]) {
+  font-size: var(--type-micro);
+  line-height: 1.45;
+}
+
+.room-main :where(input, select, textarea) {
+  min-height: 2.75rem;
+  color: var(--text);
+  font-size: max(var(--type-ui), 1em);
+}
+
+html[lang="zh"] .room-main :where(h1, h2, h3, p, li, dd, blockquote) {
+  word-break: normal;
+  line-break: strict;
+  text-wrap: pretty;
+}
+
+html[lang="zh"] .room-main :where(h1, h2, h3) { text-wrap: balance; }
+
+@media (max-width: 980px) {
+  :root { --room-inline: clamp(1.5rem, 5vw, 2.5rem); }
+  [data-room-hero].room-hero {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 2rem;
+    min-height: auto;
+    padding-top: 7rem;
+  }
+  [data-room-hero] > .room-hero__rail { grid-row: 1 / span 2; }
+  [data-room-hero] > .room-hero__aside { grid-column: 2; }
+  [data-room-section-header].room-section-header { grid-template-columns: 1fr; gap: 1rem; }
+  [data-room-section-header] > .room-kicker { margin-top: 0; }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --room-inline: 1.375rem;
+    --type-copy: max(16px, 1rem);
+    --type-lead: max(16px, 1.05rem);
+    --type-micro: .72rem;
+  }
+  .room-shell::before { inset: .7rem; }
+  [data-room-hero].room-hero,
+  [data-room-hero].room-hero--single {
+    grid-template-columns: 1.15rem minmax(0, 1fr);
+    gap: 1.1rem;
+    padding: 6rem 0 4rem;
+  }
+  [data-room-hero] > .room-hero__copy > h1 {
+    max-width: 100%;
+    font-size: clamp(3.4rem, 16vw, 5.25rem);
+    line-height: .92;
+  }
+  [data-room-hero] .room-hero__lead { margin-top: 1.75rem; }
+  [data-room-hero] > .room-hero__aside { grid-column: 2; width: 100%; }
+  [data-room-section-header] h2 { font-size: clamp(2.75rem, 13vw, 4.25rem); }
+  [data-room-section-header].room-section-header--compact h2 { font-size: clamp(2.2rem, 10vw, 3.35rem); }
+}
+
+@media (forced-colors: active) {
+  [data-room-surface].room-surface { border-color: CanvasText; box-shadow: none; }
+}

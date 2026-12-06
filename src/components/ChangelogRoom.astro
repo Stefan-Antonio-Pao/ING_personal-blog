@@ -1,0 +1,144 @@
+---
+import { render } from 'astro:content';
+import { changelogCopy, type ChangelogStage } from '../i18n/changelog';
+import { otherLanguage, type Language } from '../i18n/ui';
+import type { ChangelogEntry } from '../lib/changelog';
+import '../styles/changelog.css';
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+
+interface Props { language: Language; entries: ChangelogEntry[] }
+const { language, entries } = Astro.props;
+const text = changelogCopy[language];
+const alternateLanguage = otherLanguage(language);
+const renderedEntries = await Promise.all(entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
+const formatDate = (date: Date) => new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en-GB', {
+  year: 'numeric', month: 'long', day: 'numeric',
+}).format(date);
+---
+
+<RoomFrame
+  language={language}
+  activeRoom="changelog"
+  alternatePath={`/${alternateLanguage}/changelog/`}
+  className="changelog-room"
+  mainClass="changelog-main"
+  attributes={{ 'data-changelog-room': '', 'data-count-template': text.countTemplate }}
+>
+  <div slot="field" class="changelog-room__field" aria-hidden="true"><i></i><i></i><span></span><b></b></div>
+    <RoomHero
+      className="changelog-hero"
+      index="12"
+      count={String(entries.length).padStart(2, '0')}
+      kicker={text.archiveCode}
+      title={text.title}
+      lead={text.lead}
+      railClass="changelog-hero__rail"
+    >
+      <div slot="aside" class="room-hero__aside changelog-hero__reel" aria-hidden="true">
+        <span>{Array.from({ length: entries.length }).map(() => <i></i>)}</span><b>19</b><em>—</em><b>23</b><small>JUL · MMXXVI</small>
+      </div>
+    </RoomHero>
+
+    <section class="changelog-index" aria-label={text.title}>
+      <header>
+        <nav aria-label={text.filterLabel} data-changelog-filters>
+          {text.filters.map((filter, index) => (
+            <button type="button" class={index === 0 ? 'is-active' : ''} data-changelog-filter={filter.key} aria-pressed={index === 0 ? 'true' : 'false'}>
+              <span>{String(index).padStart(2, '0')}</span><b>{filter.label}</b><i></i>
+            </button>
+          ))}
+        </nav>
+        <p data-changelog-count aria-live="polite">{text.countTemplate.replace('{count}', String(entries.length))}</p>
+      </header>
+
+      <ol class="changelog-list">
+        {renderedEntries.map(({ entry, Content }, index) => (
+          <li id={entry.data.slug} data-changelog-entry data-stage={entry.data.stage}>
+            <div class="changelog-list__axis" aria-hidden="true"><span>{String(entries.length - index).padStart(2, '0')}</span><i></i><b></b></div>
+            <article>
+              <header data-responsive-glass>
+                <div class="changelog-record__meta">
+                  <span>{entry.data.milestone}</span>
+                  <time datetime={entry.data.recordedAt.toISOString()}>{formatDate(entry.data.recordedAt)}</time>
+                  <small>{text.stageLabels[entry.data.stage as ChangelogStage]}</small>
+                </div>
+                <h2>{entry.data.title}</h2>
+                <p data-readable-copy>{entry.data.summary}</p>
+              </header>
+
+              <div class="changelog-record__body">
+                <section>
+                  <p class="section-kicker">{text.highlightsLabel}</p>
+                  <ul>{entry.data.highlights.map((highlight) => <li>{highlight}</li>)}</ul>
+                </section>
+                <details>
+                  <summary><span>{text.detailOpen}</span><i aria-hidden="true">＋</i></summary>
+                  <div class="changelog-record__prose"><Content /></div>
+                </details>
+              </div>
+
+              {entry.data.related.length > 0 && (
+                <nav class="changelog-record__related" aria-label={text.relatedLabel}>
+                  <span>{text.relatedLabel}</span>
+                  {entry.data.related.map((link) => <a href={link.href} data-responsive-glass><b>{link.label}</b><i aria-hidden="true">↗</i></a>)}
+                </nav>
+              )}
+            </article>
+          </li>
+        ))}
+      </ol>
+
+      <div class="changelog-empty" data-changelog-empty hidden>
+        <span aria-hidden="true">∅</span><h2>{text.emptyTitle}</h2><p data-readable-copy>{text.emptyDescription}</p>
+      </div>
+    </section>
+
+    <footer class="changelog-footer">
+      <nav>
+        <a href={`/${language}/archive/`} data-responsive-glass><span>{text.archiveAction}</span><i aria-hidden="true">↗</i></a>
+        <a href={`/${language}/feed.xml`} data-responsive-glass><span>{text.rssAction}</span><i aria-hidden="true">↗</i></a>
+        <a href={`/${language}/`}><span>{text.returnAction}</span><i aria-hidden="true">↖</i></a>
+      </nav>
+      <p data-ui-copy>STEFAN PAO · SITE CHRONICLE · {new Date().getFullYear()}</p>
+    </footer>
+</RoomFrame>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-changelog-room]').forEach((room) => {
+    const buttons = [...room.querySelectorAll<HTMLButtonElement>('[data-changelog-filter]')];
+    const entries = [...room.querySelectorAll<HTMLElement>('[data-changelog-entry]')];
+    const count = room.querySelector<HTMLElement>('[data-changelog-count]');
+    const empty = room.querySelector<HTMLElement>('[data-changelog-empty]');
+    const template = room.dataset.countTemplate ?? '{count}';
+
+    const apply = (stage: string, updateUrl = true) => {
+      let visible = 0;
+      entries.forEach((entry) => {
+        entry.hidden = stage !== 'all' && entry.dataset.stage !== stage;
+        if (!entry.hidden) visible += 1;
+      });
+      buttons.forEach((button) => {
+        const active = button.dataset.changelogFilter === stage;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      if (count) count.textContent = template.replace('{count}', String(visible));
+      if (empty) empty.hidden = visible !== 0;
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        if (stage === 'all') url.searchParams.delete('stage'); else url.searchParams.set('stage', stage);
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    };
+
+    buttons.forEach((button) => button.addEventListener('click', () => apply(button.dataset.changelogFilter ?? 'all')));
+    const initial = new URLSearchParams(window.location.search).get('stage') ?? 'all';
+    apply(buttons.some((button) => button.dataset.changelogFilter === initial) ? initial : 'all', false);
+
+    if (window.location.hash) {
+      const target = room.querySelector<HTMLElement>(window.location.hash);
+      target?.querySelector('details')?.setAttribute('open', '');
+    }
+  });
+</script>

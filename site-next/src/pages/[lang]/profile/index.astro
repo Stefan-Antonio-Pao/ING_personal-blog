@@ -1,0 +1,100 @@
+---
+import Site from '../../../layouts/Site.astro';
+import { languages, visibleProfileModules, type Lang } from '../../../content';
+import { copyFor } from '../../../content/page-copy';
+import type { ProfileModule } from '../../../content/page-layout.mjs';
+import { email, github, pathFor } from '../../../lib/site';
+
+export const getStaticPaths = () => languages.map(lang => ({ params: { lang }, props: { lang } }));
+const { lang } = Astro.props as { lang: Lang };
+const t = copyFor(lang);
+const title = t('profile.title');
+const builtinTitles = {
+  approach: t('profile.approachTitle'),
+  contact: t('footer.contact'),
+  timeline: t('profile.timeline'),
+  now: t('profile.now'),
+  privacy: t('profile.privacyTitle'),
+  colophon: t('profile.colophon'),
+};
+const visibleKinds = new Set(visibleProfileModules.map(module => module.kind));
+const hiddenAnchors = Object.keys(builtinTitles).filter(kind => !visibleProfileModules.some(module => module.kind === kind));
+const contact = visibleKinds.has('contact') ? '#contact' : `mailto:${email}`;
+
+const continuations = new Map([['timeline', 'now'], ['privacy', 'colophon']]);
+const columns: ProfileModule[][] = [];
+for (const module of visibleProfileModules) {
+  const previous = columns.at(-1);
+  if (previous?.length === 1 && continuations.get(previous[0].kind) === module.kind) {
+    previous.push(module);
+  } else {
+    columns.push([module]);
+  }
+}
+const rows = Array.from({ length: Math.ceil(columns.length / 2) }, (_, row) => columns.slice(row * 2, row * 2 + 2));
+const builtinHeadingIds: Partial<Record<ProfileModule['kind'], string>> = {
+  contact: 'profile-contact-title',
+  timeline: 'profile-timeline-title',
+  privacy: 'privacy-heading',
+};
+---
+<Site {lang} {title} description={t('profile.intro')} active="profile" image="/images/stefan-avatar.webp">
+  <section class="about-hero" aria-labelledby="about-title">
+    <div>
+      <p class="kicker">{t('site.author')}</p>
+      <h1 id="about-title">{title}</h1>
+      <p class="lead">{t('profile.intro')}</p>
+      <div class="actions">
+        <a class="action" href={pathFor(lang, 'projects')}>{t('profile.projectsLink')} <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href={contact}>{t('profile.contactLink')}</a>
+      </div>
+    </div>
+    <figure class="about-portrait">
+      <img src="/images/stefan-avatar.webp" alt={t('profile.portraitAlt')} width="605" height="605" />
+      <figcaption>{t('site.author')}</figcaption>
+    </figure>
+  </section>
+
+  {hiddenAnchors.map(id => <span {id} aria-hidden="true"></span>)}
+  {rows.map(row => <div class="about-sections">
+    {row.map(column => <div class="profile-module-column">
+      {column.map((module, index) => {
+        const Heading = index === 0 ? 'h2' : 'h3';
+        const anchor = module.kind === 'text' ? `profile-text-${module.id}` : module.id;
+        const headingId = builtinHeadingIds[module.kind] ?? anchor;
+        const heading = module.kind === 'text' ? module.title?.[lang] : builtinTitles[module.kind];
+        const paragraphs = module.kind === 'text' ? module.body?.[lang]?.split(/\r?\n/).map(line => line.trim()).filter(Boolean) : [];
+        return (
+          <section id={headingId === anchor ? undefined : anchor} aria-labelledby={headingId}>
+            <Heading id={headingId}>{heading}</Heading>
+            {module.kind === 'approach' && <>
+              <p class="lead">{t('profile.approach')}</p>
+              <p class="meta about-education">{t('profile.education')}</p>
+            </>}
+            {module.kind === 'contact' && <>
+              <p><a class="text-link" href={`mailto:${email}`}>{email}</a></p>
+              <p><a class="text-link" href={github}>{t('footer.github')} <span aria-hidden="true">↗</span></a></p>
+              <p class="resume-links">
+                <a class="text-link" href="/downloads/resume/stefan-pao-resume-zh.pdf" hreflang="zh-CN">{t('profile.resumeChinese')}</a>
+                <a class="text-link" href="/downloads/resume/stefan-pao-resume-en.pdf" hreflang="en">{t('profile.resumeEnglish')}</a>
+              </p>
+            </>}
+            {module.kind === 'timeline' && (module.items ?? []).map(item => <p>
+              {item.datetime ? <time datetime={item.datetime}>{item.date[lang]}</time> : <span>{item.date[lang]}</span>} · {item.text[lang]}
+            </p>)}
+            {module.kind === 'now' && <p>{t('profile.nowText')}</p>}
+            {module.kind === 'privacy' && <><p>{t('profile.privacyText')}</p><p>{t('profile.analytics')}</p></>}
+            {module.kind === 'colophon' && <><p>{t('profile.colophonText')}</p><p>{t('profile.rights')}</p></>}
+            {paragraphs?.map(paragraph => <p>{paragraph}</p>)}
+          </section>
+        );
+      })}
+    </div>)}
+  </div>)}
+</Site>
+<style>
+  .resume-links { display: flex; flex-wrap: wrap; gap: .25rem 1.15rem; }
+  .profile-module-column { min-width: 0; overflow-wrap: anywhere; }
+  .profile-module-column:only-child { grid-column: 1 / -1; }
+  .profile-module-column > section + section { margin-top: 1.4rem; }
+</style>

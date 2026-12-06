@@ -1,0 +1,48 @@
+---
+import type { Lang } from '../content';
+import { copyFor } from '../content/page-copy';
+import { languageTag, oppositeLang, pathFor } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+  active?: 'projects' | 'posts' | 'profile';
+  alternatePath: string;
+}
+const { lang, active, alternatePath } = Astro.props;
+const other = oppositeLang(lang);
+const t = copyFor(lang);
+const name = t('site.name');
+const navLabel = t('nav.label');
+const links = Object.entries({ projects: t('nav.projects'), posts: t('nav.posts'), profile: t('nav.profile') });
+---
+<header class="header" data-glass-track>
+  <span class="header-material glass-surface" aria-hidden="true"></span>
+  <div class="site-bound">
+    <a class="brand" href={pathFor(lang)} aria-label={t('nav.homeLabel').replaceAll('{name}', name)}>{name}</a>
+    <nav class="desktop-nav" aria-label={navLabel}>
+      {links.map(([page, label]) => <a href={pathFor(lang, page)} aria-current={page === active ? 'page' : undefined}>{label}</a>)}
+    </nav>
+    <details class="site-menu">
+      <summary>{t('menu.title')}</summary>
+      <div class="menu-popover glass-surface" data-glass-track>
+        <nav class="menu-nav" aria-label={navLabel}>
+          {links.map(([page, label]) => <a href={pathFor(lang, page)} aria-current={page === active ? 'page' : undefined}>{label}</a>)}
+        </nav>
+        <div class="menu-options">
+          <button type="button" data-theme-toggle data-light={t('menu.light')} data-dark={t('menu.dark')} aria-description={t('menu.themeDescription')} hidden>
+            <span>{t('menu.theme')}</span>
+            <span class="menu-value" data-preference-value></span>
+          </button>
+          <button type="button" data-glass-toggle data-light={t('menu.frosted')} data-liquid={t('menu.liquid')} aria-description={t('menu.glassDescription')} hidden>
+            <span>{t('menu.glass')}</span>
+            <span class="menu-value" data-preference-value></span>
+          </button>
+          <a data-language-link hreflang={languageTag(other)} href={alternatePath} aria-description={t('menu.languageDescription')}>
+            <span>{t('menu.languageLabel')}</span>
+            <span class="menu-value">{t('menu.language')}</span>
+          </a>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>

@@ -1,0 +1,17 @@
+---
+import ArchiveExperience from '../../components/ArchiveExperience.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { copy, languages, type Language } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return languages.map((language) => ({ params: { lang: language }, props: { language } }));
+}
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const text = copy[language];
+---
+
+<BaseLayout language={language} title={text.metaTitle} description={text.metaDescription} bodyClass="home-page">
+  <ArchiveExperience language={language} />
+</BaseLayout>

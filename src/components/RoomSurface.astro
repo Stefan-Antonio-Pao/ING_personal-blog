@@ -1,0 +1,20 @@
+---
+interface Props {
+  as?: 'div' | 'article' | 'aside' | 'section' | 'li' | 'nav';
+  className?: string;
+  variant?: 'glass' | 'quiet' | 'paper';
+  attributes?: Record<string, string | number | boolean | undefined>;
+}
+
+const { as = 'div', className = '', variant = 'glass', attributes = {} } = Astro.props as Props;
+const Element = as;
+---
+
+<Element
+  class:list={['room-surface', `room-surface--${variant}`, className]}
+  data-room-surface
+  data-responsive-glass={variant === 'glass' ? '' : undefined}
+  {...attributes}
+>
+  <slot />
+</Element>

@@ -1,0 +1,158 @@
+:root {
+  --glass-solid: light-dark(#f4ede2, #293248);
+  --glass-film: light-dark(rgb(250 247 240 / .78), rgb(34 44 66 / .81));
+  --glass-light: light-dark(rgb(255 254 250 / .58), rgb(185 210 255 / .24));
+  --glass-edge: light-dark(rgb(101 69 41 / .21), rgb(153 182 244 / .28));
+  --glass-shadow: light-dark(rgb(75 50 32 / .12), rgb(0 0 0 / .28));
+  --glass-hotspot: light-dark(rgb(255 255 253 / .66), rgb(112 159 244 / .28));
+  --glass-bloom: light-dark(rgb(255 253 248 / .35), rgb(76 118 211 / .25));
+  --liquid-film: light-dark(rgb(250 248 242 / .50), rgb(23 29 45 / .60));
+  --lens-fill: light-dark(rgb(255 254 251 / .42), rgb(126 158 216 / .20));
+  --lens-sheen: light-dark(rgb(255 255 255 / .76), rgb(188 217 255 / .43));
+  --lens-shade: light-dark(rgb(96 79 63 / .14), rgb(5 11 26 / .24));
+  --radius-ui: var(--radius-control);
+  --radius-navigation: var(--radius-panel);
+  --radius-segment: calc(var(--radius-panel) - .5rem);
+  --material-blur: 13px;
+  --material-saturation: 112%;
+  --material-film: var(--glass-film);
+  --material-sheen: var(--glass-light);
+  --material-spot-width: 235px;
+  --material-spot-height: 115px;
+}
+
+:root:not([data-glass='light']) {
+  --radius-ui: 999px;
+  --radius-navigation: 1.8rem;
+  --radius-segment: 999px;
+  --material-blur: 4px;
+  --material-saturation: 122%;
+  --material-film: var(--liquid-film);
+  --material-sheen: transparent;
+  --material-spot-width: 154px;
+  --material-spot-height: 85px;
+}
+
+.glass-surface {
+  background: var(--glass-solid);
+  box-shadow: 0 4px 15px var(--glass-shadow);
+}
+
+.glass-surface[data-glass-active] {
+  --material-spot: var(--glass-hotspot);
+  --material-bloom: var(--glass-bloom);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-surface {
+    background: radial-gradient(
+        ellipse var(--material-spot-width) var(--material-spot-height) at var(--glass-x, 50%) var(--glass-y, 50%),
+        var(--material-spot, transparent), var(--material-bloom, transparent) 29%, transparent 88%
+      ),
+      linear-gradient(151deg, var(--material-sheen), transparent 53%),
+      var(--material-film);
+    -webkit-backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturation));
+    backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturation));
+  }
+}
+
+.glass-slider {
+  display: none;
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--slider-width);
+  height: var(--slider-height);
+  border-radius: var(--radius-segment);
+  background: linear-gradient(167deg, var(--lens-sheen), transparent 53%), var(--lens-fill);
+  box-shadow: inset 0 1px 2px var(--lens-sheen), inset 0 -1px 2px var(--lens-shade), 0 2px 9px var(--lens-shade);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+  transform: translate3d(var(--slider-x), var(--slider-y), 0);
+}
+
+:root[data-glass='liquid'] .filterbar[data-slider-ready] .glass-slider {
+  display: block;
+}
+
+:root[data-glass='liquid'] .filterbar[data-slider-ready] [data-glass-segment][aria-current='true'] {
+  background: transparent;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glass-slider[data-moving] {
+    transition: transform 275ms cubic-bezier(.2, .83, .3, 1), width 275ms cubic-bezier(.2, .83, .3, 1);
+  }
+
+  .filterbar:has([data-glass-segment][aria-current='true']:active) .glass-slider {
+    scale: 1.025 1.065;
+  }
+}
+
+.glass-optics {
+  position: absolute;
+}
+
+:root[data-glass='liquid'][data-refraction='native'] .glass-surface {
+  backdrop-filter: url("#glass-rail-optics") blur(calc(var(--material-blur) * .75)) saturate(var(--material-saturation));
+}
+
+:root[data-glass='liquid'][data-refraction='native'] .glass-slider {
+  backdrop-filter: url("#glass-slider-optics") blur(1.2px) saturate(125%);
+}
+
+@supports (background-image: -moz-element(#glass-scene)) {
+  :root[data-glass='liquid'][data-refraction='scene'] [data-scene-lens] {
+    background: transparent;
+    backdrop-filter: none;
+  }
+
+  :root[data-glass='liquid'][data-refraction='scene'] [data-scene-lens]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    clip-path: inset(0 round var(--radius-navigation));
+    background-color: var(--paper);
+    background-image: radial-gradient(
+        ellipse var(--material-spot-width) var(--material-spot-height) at var(--glass-x, 50%) var(--glass-y, 50%),
+        var(--material-spot, transparent), var(--material-bloom, transparent) 29%, transparent 88%
+      ),
+      linear-gradient(var(--material-film), var(--material-film)), -moz-element(#glass-scene);
+    background-repeat: no-repeat;
+    background-size: auto, auto, var(--scene-size);
+    background-position: 0 0, 0 0, var(--scene-position);
+    filter: url("#glass-rail-optics") blur(3px) saturate(var(--material-saturation));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .glass-surface, :root[data-glass='liquid'][data-refraction] .glass-surface {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :root[data-glass='liquid'][data-refraction='scene'] [data-scene-lens]::before {
+    content: none;
+  }
+
+  .glass-slider, :root[data-glass='liquid'][data-refraction] .glass-slider {
+    background: var(--tint);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .glass-slider {
+    border: 1px solid Highlight;
+  }
+
+  .filterbar [data-glass-segment][aria-current='true'] {
+    text-decoration: underline;
+  }
+}

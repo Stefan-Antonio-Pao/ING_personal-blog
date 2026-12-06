@@ -1,0 +1,110 @@
+---
+import type { LibraryEntry } from '../lib/library';
+import { libraryCopy, libraryKinds, libraryStatuses } from '../i18n/library';
+import { otherLanguage, type Language } from '../i18n/ui';
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+import '../styles/library.css';
+
+interface Props { language: Language; entries: LibraryEntry[] }
+const { language, entries } = Astro.props;
+const text = libraryCopy[language];
+const alternateLanguage = otherLanguage(language);
+const localHref = (url: string) => url.startsWith('/') ? `/${language}${url}` : url;
+---
+
+<RoomFrame
+  language={language}
+  activeRoom="library"
+  alternatePath={`/${alternateLanguage}/library/`}
+  className="library-room"
+  mainClass="library-main"
+  attributes={{ 'data-library-room': '' }}
+>
+  <div slot="field" class="library-room__shelves" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
+    <RoomHero
+      className="library-hero"
+      index="06"
+      count={String(entries.length).padStart(2, '0')}
+      kicker={text.archiveCode}
+      title={text.title}
+      lead={text.lead}
+      railClass="library-hero__rail"
+    >
+      <p slot="aside" class="room-hero__aside library-hero__count"><span>{String(entries.length).padStart(2, '0')}</span>{text.count(entries.length)}</p>
+    </RoomHero>
+
+    <section class="library-controls" aria-label={text.typeFilterLabel} data-library-controls hidden>
+      <nav aria-label={text.typeFilterLabel}>
+        {libraryKinds.map((kind) => <button type="button" class={kind === 'all' ? 'is-active' : ''} data-library-kind={kind} data-responsive-glass aria-pressed={kind === 'all' ? 'true' : 'false'} aria-controls="library-ledger">{text.kinds[kind]}</button>)}
+      </nav>
+      <nav aria-label={text.statusFilterLabel}>
+        {libraryStatuses.map((status) => <button type="button" class={status === 'all' ? 'is-active' : ''} data-library-status={status} data-responsive-glass aria-pressed={status === 'all' ? 'true' : 'false'} aria-controls="library-ledger">{text.statuses[status]}</button>)}
+      </nav>
+    </section>
+
+    <p
+      class="sr-only"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      data-library-filter-status
+      data-library-result-template={text.filterResultCount(999).replace('999', '{count}')}
+    ></p>
+    <section class="library-ledger" id="library-ledger">
+      {entries.map((entry, index) => (
+        <article id={entry.data.translationKey} data-library-entry data-library-entry-kind={entry.data.kind} data-library-entry-status={entry.data.status}>
+          <span class="library-ledger__index">{String(index + 1).padStart(2, '0')}</span>
+          <div class="library-ledger__spine" aria-hidden="true"><i></i><b>{text.kinds[entry.data.kind]}</b></div>
+          <div class="library-ledger__identity"><p>{entry.data.creator}</p><h2>{entry.data.title}</h2><span>{text.statuses[entry.data.status]}</span></div>
+          <p class="library-ledger__note" data-readable-copy>{entry.data.note}</p>
+          <div class="library-ledger__meta">
+            {entry.data.rating !== undefined && <span>{text.rating} · {entry.data.rating.toFixed(1)} / 5</span>}
+            {entry.data.finishedAt && <time>{entry.data.finishedAt}</time>}
+          </div>
+          {entry.data.related.length > 0 && <nav aria-label={text.related}>{entry.data.related.map((link) => <a href={localHref(link.url)} target={link.url.startsWith('http') ? '_blank' : undefined} rel={link.url.startsWith('http') ? 'noreferrer' : undefined} data-responsive-glass><span>{link.label}</span><i aria-hidden="true">↗</i></a>)}</nav>}
+          {entry.data.quote && <blockquote data-readable-copy>{entry.data.quote}</blockquote>}
+        </article>
+      ))}
+      <p class="library-empty" data-library-empty data-library-filter-empty={text.filterEmpty} hidden={entries.length > 0}>{text.empty}</p>
+    </section>
+</RoomFrame>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-library-room]').forEach((room) => {
+    const kindButtons = [...room.querySelectorAll<HTMLButtonElement>('[data-library-kind]')];
+    const statusButtons = [...room.querySelectorAll<HTMLButtonElement>('[data-library-status]')];
+    const entries = [...room.querySelectorAll<HTMLElement>('[data-library-entry]')];
+    const empty = room.querySelector<HTMLElement>('[data-library-empty]');
+    const controls = room.querySelector<HTMLElement>('[data-library-controls]');
+    const filterStatus = room.querySelector<HTMLElement>('[data-library-filter-status]');
+    let activeKind = 'all';
+    let activeStatus = 'all';
+
+    const apply = (announce = true) => {
+      let visible = 0;
+      entries.forEach((entry) => {
+        const matchesKind = activeKind === 'all' || entry.dataset.libraryEntryKind === activeKind;
+        const matchesStatus = activeStatus === 'all' || entry.dataset.libraryEntryStatus === activeStatus;
+        entry.hidden = !(matchesKind && matchesStatus);
+        if (!entry.hidden) visible += 1;
+      });
+      kindButtons.forEach((button) => { const active = button.dataset.libraryKind === activeKind; button.classList.toggle('is-active', active); button.setAttribute('aria-pressed', String(active)); });
+      statusButtons.forEach((button) => { const active = button.dataset.libraryStatus === activeStatus; button.classList.toggle('is-active', active); button.setAttribute('aria-pressed', String(active)); });
+      if (empty) {
+        empty.textContent = empty.dataset.libraryFilterEmpty ?? empty.textContent;
+        empty.hidden = visible !== 0;
+      }
+      if (announce && filterStatus) {
+        filterStatus.textContent = filterStatus.dataset.libraryResultTemplate?.replace('{count}', String(visible)) ?? '';
+      }
+    };
+
+    if (!controls || entries.length === 0) return;
+    kindButtons.forEach((button) => button.addEventListener('click', () => { activeKind = button.dataset.libraryKind ?? 'all'; apply(); }));
+    statusButtons.forEach((button) => button.addEventListener('click', () => { activeStatus = button.dataset.libraryStatus ?? 'all'; apply(); }));
+    apply(false);
+    room.dataset.libraryEnhanced = 'true';
+    controls.hidden = false;
+  });
+</script>

@@ -1,0 +1,46 @@
+{
+  "name": "stefanpao-archive",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "npm run check:copy",
+    "dev": "astro dev",
+    "prebuild": "npm run check:copy && npm run check:assets && npm run check:secrets && npm run check:deploy",
+    "build": "astro build",
+    "postbuild": "node scripts/finalize-built-csp.mjs && npm run check:csp && node scripts/check-built-public-copy.mjs && npm run check:links && npm run check:privacy && npm run check:budget && npm run check:assets && npm run check:secrets",
+    "preview": "astro preview",
+    "check": "npm run check:copy && npm run check:assets && npm run check:secrets && npm run check:deploy && astro check",
+    "check:copy": "node scripts/check-public-copy.mjs",
+    "check:links": "node scripts/check-built-links.mjs",
+    "check:privacy": "node scripts/check-built-privacy.mjs",
+    "check:csp": "node scripts/check-built-csp.mjs",
+    "check:a11y": ".venv/bin/python tests/accessibility_runtime.py",
+    "check:ui-system": ".venv/bin/python tests/ui_system_readability_runtime.py",
+    "check:cursor-alignment": ".venv/bin/python tests/archive_cursor_alignment_runtime.py",
+    "check:mobile-experience": ".venv/bin/python tests/mobile_effects_overlay_runtime.py",
+    "check:budget": "node scripts/check-performance-budget.mjs",
+    "check:assets": "node scripts/check-public-assets.mjs",
+    "check:secrets": "node scripts/check-public-secrets.mjs",
+    "check:deploy": "python3 tests/production_deployment_readiness.py",
+    "check:release": "npm run build && npm run check:a11y",
+    "generate:resumes": "python3 scripts/generate_public_resumes.py",
+    "studio": "npm --prefix site-next run studio",
+    "studio:dev": "npm --prefix studio run dev",
+    "studio:check": "npm --prefix studio run check",
+    "studio:build": "npm --prefix studio run build",
+    "studio:serve": "npm --prefix studio run serve",
+    "check:all": "npm run check && npm run studio:check",
+    "check:performance": ".venv/bin/python tests/run_performance_checks.py"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^7.0.3",
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "astro": "7.1.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.9",
+    "axe-core": "^4.12.1",
+    "typescript": "^6.0.3"
+  }
+}

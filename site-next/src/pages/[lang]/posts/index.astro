@@ -1,0 +1,34 @@
+---
+import Site from '../../../layouts/Site.astro';
+import CatalogFilters from '../../../components/CatalogFilters.astro';
+import NoteRow from '../../../components/NoteRow.astro';
+import { languages, notes, type Lang } from '../../../content';
+import { copyFor } from '../../../content/page-copy';
+import { pathFor } from '../../../lib/site';
+
+export const getStaticPaths = () => languages.map(lang => ({ params: { lang }, props: { lang } }));
+const { lang } = Astro.props as { lang: Lang };
+const t = copyFor(lang);
+const title = t('posts.title');
+const intro = t('posts.intro');
+const url = pathFor(lang, 'posts');
+const list = notes[lang];
+const filters = { all: t('filters.all'), writing: t('posts.filterWriting'), media: t('posts.filterMedia') };
+---
+<Site {lang} {title} description={intro} active="posts" filters={list.length > 0}>
+  <header class="page-heading"><h1>{title}</h1><p class="lead">{intro}</p></header>
+  {list.length ? <>
+    <CatalogFilters {lang} href={url} labels={Object.entries(filters)} count={list.length} noun="note" />
+    <div class="note-list" data-filter-results>
+      {list.map(note => <NoteRow {lang} {note} />)}
+    </div>
+    <section class="empty" data-filter-empty hidden>
+      <h2>{t('posts.filteredEmpty')}</h2>
+      <a class="text-link" href={url}>{t('filters.clear')}</a>
+    </section>
+  </> : <section class="empty">
+    <h2>{t('posts.empty')}</h2>
+    <p>{t('posts.emptyDescription')}</p>
+    <a class="text-link" href={pathFor(lang, 'projects')}>{t('posts.projectsLink')} <span aria-hidden="true">↗</span></a>
+  </section>}
+</Site>

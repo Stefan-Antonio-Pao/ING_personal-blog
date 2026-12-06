@@ -1,0 +1,52 @@
+---
+language: zh
+translationKey: stable-interactive-writing-key
+slug: stable-english-slug
+title: 标题
+summary: 用一两句话说明文章实际讨论的内容。
+kind: technical
+presentation: standard
+publicationStatus: draft
+disclosure: public
+publishedAt: 2026-01-01
+updatedAt: 2026-01-01
+revisions: []
+readingMinutes: 8
+topics: [shared-topic-key]
+featured: false
+order: 100
+---
+
+import DecisionStudy from '../../../components/interactive/DecisionStudy.astro';
+
+## 问题
+
+先用正文说明需要作出的判断，以及读者理解对照所需的事实。
+
+<DecisionStudy
+  id="stable-decision-id"
+  eyebrow="决策对照"
+  title="需要比较的两个方向"
+  instruction="选择一个方向查看判断依据；关闭脚本时将依次显示全部内容。"
+  options={[
+    {
+      label: '方向一',
+      title: '方向一的具体名称',
+      description: '说明该方向解决什么问题。',
+      reasons: ['一条可核对的判断依据。', '另一条可核对的判断依据。'],
+      result: '说明验证结果、保留范围或被推翻的原因。',
+    },
+    {
+      label: '方向二',
+      title: '方向二的具体名称',
+      description: '说明该方向解决什么问题。',
+      reasons: ['一条可核对的判断依据。', '另一条可核对的判断依据。'],
+      result: '说明验证结果、保留范围或被推翻的原因。',
+    },
+  ]}
+  conclusion="用一句具体结论说明最终判断。"
+/>
+
+## 结论
+
+回到正文，记录选择、限制和下一步。

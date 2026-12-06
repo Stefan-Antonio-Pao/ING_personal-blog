@@ -1,0 +1,389 @@
+---
+import { render } from 'astro:content';
+import type { LabEntry } from '../lib/lab';
+import { labCopy } from '../i18n/lab';
+import { copy, otherLanguage, type Language } from '../i18n/ui';
+import EasingObservatory from './EasingObservatory.astro';
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+import '../styles/archive-lab.css';
+
+interface Props { language: Language; experiments: LabEntry[] }
+const { language, experiments } = Astro.props;
+const text = labCopy[language];
+const common = copy[language];
+const alternateLanguage = otherLanguage(language);
+const rendered = await Promise.all(experiments.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
+const dateFormatter = new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<RoomFrame
+  language={language}
+  activeRoom="lab"
+  alternatePath={`/${alternateLanguage}/lab/`}
+  className="lab-room"
+  mainClass="lab-main"
+  attributes={{ 'data-lab-room': '' }}
+>
+  <div slot="field" class="lab-room__field" aria-hidden="true"><i></i><i></i><span></span><b></b></div>
+    <RoomHero
+      className="lab-hero"
+      index="09"
+      count={String(experiments.length).padStart(2, '0')}
+      kicker={text.archiveCode}
+      title={text.title}
+      lead={text.lead}
+      railClass="lab-hero__rail"
+    >
+      <div slot="aside" class="room-hero__aside lab-hero__signal" aria-hidden="true"><span></span><i></i><i></i><i></i><b>{String(experiments.length).padStart(2, '0')}</b><small>{text.countLabel}</small></div>
+    </RoomHero>
+
+    {rendered.length > 0 ? rendered.map(({ entry, Content }, index) => (
+      <article class="lab-experiment" id={entry.data.slug}>
+        <header class="lab-experiment__header">
+          <div class="lab-experiment__number"><span>{String(index + 1).padStart(2, '0')}</span><i></i></div>
+          <div>
+            <p class="section-kicker">EXPERIMENT · {entry.data.translationKey.toUpperCase()}</p>
+            <h2>{entry.data.title}</h2>
+            <p data-readable-copy>{entry.data.summary}</p>
+          </div>
+          <dl>
+            <div><dt>{text.statusLabel}</dt><dd><i class={`is-${entry.data.status}`}></i>{text.status[entry.data.status]}</dd></div>
+            <div><dt>{text.dateLabel}</dt><dd><time datetime={entry.data.recordedAt.toISOString()}>{dateFormatter.format(entry.data.recordedAt)}</time></dd></div>
+          </dl>
+        </header>
+
+        {entry.data.performance === 'high' && <p class="lab-experiment__warning">{text.performanceWarning}</p>}
+
+        <section
+          class="lab-experiment__bench"
+          data-lab-experiment-frame
+          data-lab-state="idle"
+          data-lab-load-policy={entry.data.loadPolicy}
+          data-lab-module={entry.data.componentKey}
+          data-lab-start-label={text.loader.start}
+          data-lab-starting-label={text.loader.starting}
+          data-lab-ready-label={text.loader.ready}
+          data-lab-failure-label={text.loader.failure}
+          aria-busy="false"
+        >
+          <div class="lab-experiment__cover" data-lab-static-cover data-static-cover={entry.data.staticCover}>
+            <div class="lab-experiment__cover-art" aria-hidden="true">
+              <span></span><i></i><i></i><i></i><b></b>
+            </div>
+            <div class="lab-experiment__cover-copy">
+              <p>{text.loader.staticLabel} · {entry.data.staticCover}</p>
+              <h3>{entry.data.title}</h3>
+              <span data-lab-cover-note>{entry.data.loadPolicy === 'on-demand' ? text.loader.onDemandNote : text.loader.inlineNote}</span>
+            </div>
+            {entry.data.loadPolicy === 'on-demand' && (
+              <button type="button" data-lab-start data-responsive-glass>
+                <span>{text.loader.start}</span><i aria-hidden="true">→</i>
+              </button>
+            )}
+          </div>
+          <div class="lab-experiment__live" data-lab-live hidden>
+            {entry.data.componentKey === 'easing-observatory' && <EasingObservatory language={language} />}
+          </div>
+          <p class="lab-experiment__load-status" data-lab-load-status role="status" aria-live="polite"></p>
+          <noscript><p class="lab-experiment__noscript">{text.loader.noScript}</p></noscript>
+        </section>
+
+        <div class="lab-experiment__record">
+          <article class="room-prose"><Content /></article>
+          <aside>
+            <div><p>{text.controlLabel}</p><ul>{entry.data.controls.map((control) => <li>{control}</li>)}</ul></div>
+            <div><p>{text.compatibilityLabel}</p><ul>{entry.data.compatibility.map((item) => <li>{item}</li>)}</ul></div>
+            <a href={entry.data.sourceHref} data-responsive-glass><span>{text.sourceLabel}</span><i aria-hidden="true">↓</i></a>
+          </aside>
+        </div>
+
+        {entry.data.componentKey === 'easing-observatory' && (
+          <details class="lab-source" id="easing-source">
+            <summary>{text.bench.sourceTitle}<i aria-hidden="true">＋</i></summary>
+            <div>
+              <p data-readable-copy>{text.bench.sourceDescription}</p>
+              <pre><code>{text.bench.curves.map((curve) => `--ease-${curve.key}: ${curve.value};`).join('\n')}</code></pre>
+            </div>
+          </details>
+        )}
+      </article>
+    )) : <p class="lab-empty">{text.empty}</p>}
+
+    <footer class="lab-footer"><span>STEFAN PAO · LAB {new Date().getFullYear()}</span><a href={`/${language}/`}>{common.common.returnArchive}<i aria-hidden="true">↖</i></a></footer>
+</RoomFrame>
+
+<script>
+  type ExperimentModule = {
+    mountExperiment: (root: HTMLElement, options?: { autoplay?: boolean }) => void;
+  };
+
+  const experimentLoaders: Record<string, () => Promise<ExperimentModule>> = {
+    'easing-observatory': () => import('../scripts/easing-observatory'),
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-lab-experiment-frame]').forEach((frame) => {
+    const cover = frame.querySelector<HTMLElement>('[data-lab-static-cover]');
+    const coverNote = frame.querySelector<HTMLElement>('[data-lab-cover-note]');
+    const live = frame.querySelector<HTMLElement>('[data-lab-live]');
+    const start = frame.querySelector<HTMLButtonElement>('[data-lab-start]');
+    const startText = start?.querySelector<HTMLElement>('span');
+    const status = frame.querySelector<HTMLElement>('[data-lab-load-status]');
+
+    const setStatus = (message: string) => {
+      if (status) status.textContent = message;
+    };
+
+    const activate = async () => {
+      if (frame.dataset.labState === 'loading' || frame.dataset.labState === 'ready') return;
+      frame.dataset.labState = 'loading';
+      frame.setAttribute('aria-busy', 'true');
+      if (start) start.disabled = true;
+      if (startText) startText.textContent = frame.dataset.labStartingLabel ?? '';
+      setStatus(frame.dataset.labStartingLabel ?? '');
+
+      try {
+        const moduleKey = frame.dataset.labModule ?? '';
+        const loader = experimentLoaders[moduleKey];
+        if (!loader || !live) throw new Error(`Unknown Lab module: ${moduleKey}`);
+        const root = live.querySelector<HTMLElement>('[data-easing-observatory]');
+        if (!root) throw new Error(`Lab module root is missing: ${moduleKey}`);
+        const module = await loader();
+        module.mountExperiment(root, { autoplay: frame.dataset.labLoadPolicy === 'on-demand' });
+        live.hidden = false;
+        if (cover) cover.hidden = true;
+        frame.dataset.labState = 'ready';
+        frame.setAttribute('aria-busy', 'false');
+        setStatus(frame.dataset.labReadyLabel ?? '');
+      } catch (error) {
+        frame.dataset.labState = 'error';
+        frame.setAttribute('aria-busy', 'false');
+        if (start) start.disabled = false;
+        if (startText) startText.textContent = frame.dataset.labStartLabel ?? '';
+        if (coverNote) coverNote.textContent = frame.dataset.labFailureLabel ?? '';
+        setStatus(frame.dataset.labFailureLabel ?? '');
+        console.error(error);
+      }
+    };
+
+    start?.addEventListener('click', activate);
+    if (frame.dataset.labLoadPolicy === 'inline') void activate();
+  });
+</script>
+
+<style is:inline>
+  .lab-experiment__bench {
+    position: relative;
+  }
+
+  .lab-experiment__cover {
+    position: relative;
+    min-height: clamp(22rem, 48vw, 37rem);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--lab-electric) 14%, transparent), transparent 34%),
+      linear-gradient(145deg, color-mix(in srgb, var(--glass-highlight) 4%, transparent), color-mix(in srgb, var(--glass-strong) 70%, transparent));
+  }
+
+  .lab-experiment__cover[hidden] {
+    display: none;
+  }
+
+  .lab-experiment__cover-art {
+    position: absolute;
+    width: min(58vw, 34rem);
+    aspect-ratio: 1;
+    border: 1px solid color-mix(in srgb, var(--lab-electric) 26%, transparent);
+    border-radius: 50%;
+    opacity: .72;
+  }
+
+  .lab-experiment__cover-art::before,
+  .lab-experiment__cover-art::after,
+  .lab-experiment__cover-art > span,
+  .lab-experiment__cover-art > i,
+  .lab-experiment__cover-art > b {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    display: block;
+    transform: translate(-50%, -50%);
+    border: 1px solid color-mix(in srgb, var(--lab-electric) 22%, transparent);
+    border-radius: 50%;
+  }
+
+  .lab-experiment__cover-art::before {
+    width: 72%;
+    aspect-ratio: 1;
+    border-style: dashed;
+  }
+
+  .lab-experiment__cover-art::after {
+    width: 38%;
+    aspect-ratio: 1;
+    background: radial-gradient(circle, color-mix(in srgb, var(--lab-electric) 16%, transparent), transparent 68%);
+  }
+
+  .lab-experiment__cover-art > span {
+    width: 128%;
+    height: 1px;
+    border-width: 1px 0 0;
+    border-radius: 0;
+    transform: translate(-50%, -50%) rotate(-12deg);
+  }
+
+  .lab-experiment__cover-art > i:nth-of-type(1) {
+    width: .45rem;
+    aspect-ratio: 1;
+    margin: -31% 0 0 34%;
+    border: 0;
+    background: var(--lab-electric);
+    box-shadow: 0 0 1.8rem color-mix(in srgb, var(--lab-electric) 72%, transparent);
+  }
+
+  .lab-experiment__cover-art > i:nth-of-type(2) {
+    width: .25rem;
+    aspect-ratio: 1;
+    margin: 23% 0 0 -39%;
+    border: 0;
+    background: var(--metal);
+    box-shadow: 0 0 1.2rem color-mix(in srgb, var(--metal) 62%, transparent);
+  }
+
+  .lab-experiment__cover-art > i:nth-of-type(3) {
+    width: 92%;
+    aspect-ratio: 1;
+    border-color: color-mix(in srgb, var(--metal) 18%, transparent);
+  }
+
+  .lab-experiment__cover-art > b {
+    width: 4%;
+    aspect-ratio: 1;
+    border: 0;
+    background: var(--metal);
+  }
+
+  .lab-experiment__cover-copy {
+    position: relative;
+    z-index: 1;
+    width: min(80%, 34rem);
+    padding: clamp(2rem, 5vw, 4rem);
+    text-align: center;
+  }
+
+  .lab-experiment__cover-copy p {
+    margin: 0 0 1.2rem;
+    color: var(--metal);
+    font: .46rem/1.4 var(--font-mono);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  .lab-experiment__cover-copy h3 {
+    margin: 0;
+    color: var(--text);
+    font: 400 clamp(2.4rem, 5vw, 4.6rem)/.95 var(--font-display);
+    letter-spacing: -.035em;
+  }
+
+  .lab-experiment__cover-copy span {
+    display: block;
+    margin-top: 1.4rem;
+    color: var(--text-muted);
+    font: .82rem/1.7 var(--font-reading);
+  }
+
+  .lab-experiment__cover > button {
+    --glass-x: 50%;
+    --glass-y: 50%;
+    --glass-intensity: 0;
+    position: absolute;
+    z-index: 2;
+    inset: auto 2rem 2rem auto;
+    min-width: 10rem;
+    min-height: 3.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 0 1rem;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    background: color-mix(in srgb, var(--glass-strong) 82%, transparent);
+    color: var(--text);
+    cursor: pointer;
+    font: .58rem/1 var(--font-ui);
+  }
+
+  .lab-experiment__cover > button:disabled {
+    cursor: wait;
+    opacity: .62;
+  }
+
+  .lab-experiment__live[hidden] {
+    display: none;
+  }
+
+  .lab-experiment__load-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .lab-experiment__noscript {
+    position: relative;
+    z-index: 2;
+    margin: 0;
+    padding: .8rem 1rem;
+    border-top: 1px solid var(--line);
+    color: var(--text-faint);
+    background: color-mix(in srgb, var(--glass-strong) 76%, transparent);
+    font: .5rem/1.5 var(--font-mono);
+  }
+
+  @media (max-width: 640px) {
+    .lab-experiment__cover {
+      min-height: 28rem;
+      padding-bottom: 5.5rem;
+    }
+
+    .lab-experiment__cover-art {
+      width: 120vw;
+    }
+
+    .lab-experiment__cover > button {
+      inset: auto 1rem 1rem;
+      width: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lab-experiment__cover-art {
+      opacity: .5;
+    }
+  }
+
+  @media print {
+    .lab-experiment__live {
+      display: none !important;
+    }
+
+    .lab-experiment__cover {
+      display: grid !important;
+      min-height: 18rem;
+    }
+
+    .lab-experiment__cover > button,
+    .lab-experiment__load-status {
+      display: none;
+    }
+  }
+</style>

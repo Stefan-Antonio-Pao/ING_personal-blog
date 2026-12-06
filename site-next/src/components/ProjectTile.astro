@@ -1,0 +1,19 @@
+---
+import { projectStatusLabels, type Lang, type Project } from '../content';
+import { spriteIconSlugs } from '../content/projects';
+import { pathFor } from '../lib/site';
+
+interface Props { lang: Lang; project: Project; featured?: boolean }
+const { lang, project, featured = false } = Astro.props;
+const Title = featured ? 'h3' : 'h2';
+---
+<a class="project-tile" href={pathFor(lang, `projects/${project.slug}`)} data-category={featured ? undefined : project.category}>
+  {project.icon ? <span class="project-icon" aria-hidden="true">
+    <img class="project-icon-image" loading="lazy" src={project.icon.src} alt="" width={project.icon.width} height={project.icon.height} />
+  </span> : spriteIconSlugs.has(project.slug)
+    ? <span class="project-icon project-icon--illustrated" aria-hidden="true" data-project-icon={project.slug}></span>
+    : <span class="project-icon project-icon--initials" aria-hidden="true">{Array.from(project.title.trim()).slice(0, 2).join('')}</span>}
+  <Title>{project.title}</Title>
+  <span class="meta project-tile__status">{project.years.join('–')} · {projectStatusLabels[project.status][lang]}</span>
+  <p>{project.teaser}</p>
+</a>

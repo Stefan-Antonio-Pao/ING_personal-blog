@@ -1,0 +1,33 @@
+---
+import { legacyRoutes } from '../lib/legacy';
+import { copyFor } from '../content/page-copy';
+import { absolute, languageTag } from '../lib/site';
+
+export const getStaticPaths = () => Object.entries(legacyRoutes).map(([from, destination]) => ({
+  params: { legacy: from.replace(/^\/|\/$/g, '') },
+  props: { from, destination },
+}));
+const { from, destination } = Astro.props as { from: string; destination: string };
+const lang = from.startsWith('/en/') ? 'en' : 'zh';
+const t = copyFor(lang);
+const canonical = new URL(destination, absolute('/')).pathname;
+---
+<!doctype html>
+<html lang={languageTag(lang)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t('redirect.title')}</title>
+    <meta name="robots" content="noindex, follow" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'" />
+    <link rel="canonical" href={absolute(canonical)} />
+    <script is:inline src="/scripts/legacy-redirect.js" defer></script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${destination}`} /></noscript>
+  </head>
+  <body>
+    <main>
+      <h1>{t('redirect.title')}</h1>
+      <p><a data-legacy-target href={destination}>{t('redirect.link')}</a></p>
+    </main>
+  </body>
+</html>

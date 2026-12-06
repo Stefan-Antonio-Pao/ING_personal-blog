@@ -1,0 +1,332 @@
+---
+import '../../../styles/writing.css';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import RoomFrame from '../../../components/RoomFrame.astro';
+import RoomHero from '../../../components/RoomHero.astro';
+import RoomSectionHeader from '../../../components/RoomSectionHeader.astro';
+import { topicByKey, topicHref } from '../../../data/topics';
+import { topicCopy } from '../../../i18n/topics';
+import { writingCopy } from '../../../i18n/writing';
+import { type Language } from '../../../i18n/ui';
+import { assertWritingParity, assertWritingRelations, writingHref } from '../../../lib/writing';
+
+export async function getStaticPaths() {
+  const allEntries = await getCollection('writing');
+  assertWritingParity(allEntries);
+  assertWritingRelations(allEntries);
+  const entries = allEntries.filter(({ data }) => data.publicationStatus === 'published' && data.disclosure === 'public');
+  return entries.map((entry) => ({ params: { lang: entry.data.language, slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props as { entry: CollectionEntry<'writing'> };
+const language = entry.data.language as Language;
+const text = writingCopy[language];
+const topicsText = topicCopy[language];
+const articleTopics = entry.data.topics.flatMap((key) => {
+  const topic = topicByKey.get(key);
+  return topic ? [topic] : [];
+});
+const alternateLanguage = language === 'zh' ? 'en' : 'zh';
+const allWriting = await getCollection('writing');
+assertWritingParity(allWriting);
+assertWritingRelations(allWriting);
+const publicWriting = allWriting.filter(({ data }) => data.publicationStatus === 'published' && data.disclosure === 'public');
+const translations = publicWriting.filter(({ data }) => data.translationKey === entry.data.translationKey && data.language === alternateLanguage);
+const alternatePath = translations[0] ? writingHref(translations[0]) : `/${alternateLanguage}/writing/`;
+const localizedPublicWriting = publicWriting.filter(({ data }) => data.language === language);
+const explicitRelated = entry.data.kind === 'note'
+  ? entry.data.related.flatMap((translationKey) => {
+      const target = localizedPublicWriting.find(({ data }) => data.translationKey === translationKey && data.kind === 'note');
+      return target ? [target] : [];
+    })
+  : [];
+const backlinks = entry.data.kind === 'note'
+  ? localizedPublicWriting
+      .filter((candidate) => candidate.data.kind === 'note' && candidate.id !== entry.id && candidate.data.related.includes(entry.data.translationKey))
+      .sort((left, right) => right.data.updatedAt.getTime() - left.data.updatedAt.getTime())
+  : [];
+const explicitKeys = new Set(explicitRelated.map(({ data }) => data.translationKey));
+const related = localizedPublicWriting
+  .filter((candidate) => candidate.id !== entry.id && !explicitKeys.has(candidate.data.translationKey) && candidate.data.topics.some((topic) => entry.data.topics.includes(topic)))
+  .slice(0, 3);
+const { Content, headings } = await render(entry);
+const chapterHeadings = headings.filter((heading) => heading.depth === 2);
+const isFeatureArticle = entry.data.presentation === 'feature';
+const noteMaturity = entry.data.kind === 'note' ? entry.data.maturity : undefined;
+if (isFeatureArticle && chapterHeadings.length < 3) {
+  throw new Error(`Feature writing "${entry.id}" requires at least three level-two headings`);
+}
+const formatDate = (date: Date) => new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en-GB', { year: 'numeric', month: 'long', day: '2-digit' }).format(date);
+const structuredData = {
+  '@type': 'BlogPosting',
+  headline: entry.data.title,
+  description: entry.data.summary,
+  url: new URL(`/${language}/writing/${entry.data.slug}/`, Astro.site).href,
+  datePublished: entry.data.publishedAt?.toISOString(),
+  dateModified: entry.data.updatedAt.toISOString(),
+  inLanguage: language === 'zh' ? 'zh-CN' : 'en',
+  author: { '@id': new URL('/#person', Astro.site).href },
+  articleSection: entry.data.kind,
+  keywords: [...entry.data.topics, ...entry.data.aliases].join(', '),
+};
+---
+
+<BaseLayout language={language} title={`${entry.data.title} | Stefan Pao`} description={entry.data.summary} canonicalPath={`/${language}/writing/${entry.data.slug}/`} alternatePath={alternatePath} bodyClass={`inner-page writing-detail-page writing-detail-page--${entry.data.kind}${isFeatureArticle ? ' writing-detail-page--feature' : ''}`} structuredData={structuredData} ogType="article">
+  <RoomFrame
+    language={language}
+    activeRoom="writing"
+    alternatePath={alternatePath}
+    className="writing-article"
+    roomKey="writing-detail"
+    attributes={{ 'data-reading-shell': '', 'data-feature-narrative': isFeatureArticle ? 'true' : undefined }}
+  >
+    <div slot="field" class="writing-room__paper" aria-hidden="true"><i></i><span></span></div>
+    <div
+      slot="chrome"
+      class="writing-reading-progress"
+      data-reading-progress
+      role="progressbar"
+      aria-label={text.readingProgress}
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <i aria-hidden="true"></i>
+      <span aria-hidden="true">00%</span>
+    </div>
+    <RoomHero
+      className="writing-article__hero"
+      variant="detail"
+      index="02"
+      count={String(entry.data.readingMinutes).padStart(2, '0')}
+      kicker={`${text.kinds[entry.data.kind]} · ${isFeatureArticle ? text.featureArticle : entry.data.publicationStatus.toUpperCase()}`}
+      title={entry.data.title}
+      lead={entry.data.summary}
+    >
+      <a slot="before" href={`/${language}/writing/`} data-responsive-glass><span aria-hidden="true">↖</span>{text.returnWriting}</a>
+      <Fragment slot="copy-tail">
+        <dl><div><dt>{entry.data.publishedAt ? formatDate(entry.data.publishedAt) : ''}</dt><dd>{text.readingTime(entry.data.readingMinutes)}</dd></div><div><dt>{text.revised}</dt><dd>{formatDate(entry.data.updatedAt)}</dd></div>{noteMaturity && <div data-writing-maturity={noteMaturity}><dt>{text.maturity}</dt><dd>{text.maturities[noteMaturity]}</dd></div>}{entry.data.kind === 'note' && entry.data.aliases.length > 0 && <div data-writing-aliases><dt>{text.aliases}</dt><dd>{entry.data.aliases.join(' · ')}</dd></div>}</dl>
+        <button type="button" data-writing-print data-responsive-glass>{text.print}<span aria-hidden="true">↗</span></button>
+      </Fragment>
+    </RoomHero>
+      {isFeatureArticle && chapterHeadings.length > 0 && (
+        <details class="writing-feature-drawer">
+          <summary>{text.openChapterNavigation}<span aria-hidden="true">＋</span></summary>
+          <nav aria-label={text.chapterNavigation}>
+            {chapterHeadings.map((heading, index) => <a href={`#${heading.slug}`} data-chapter-link><span>{String(index + 1).padStart(2, '0')}</span>{heading.text}</a>)}
+          </nav>
+        </details>
+      )}
+      <div class="writing-article__layout">
+        {chapterHeadings.length > 0 && <aside class={isFeatureArticle ? 'writing-feature-rail' : undefined}><p>{isFeatureArticle ? text.chapterNavigation : text.contents}</p><nav>{chapterHeadings.map((heading, index) => <a href={`#${heading.slug}`} data-chapter-link><span>{String(index + 1).padStart(2, '0')}</span>{heading.text}</a>)}</nav></aside>}
+        <article class="writing-article__content room-prose" data-feature-content={isFeatureArticle ? 'true' : undefined}><Content /></article>
+      </div>
+      {entry.data.revisions.length > 0 && (
+        <section class="writing-revisions" aria-labelledby="writing-revisions-title">
+          <RoomSectionHeader kicker={`REVISION RECORD · ${String(entry.data.revisions.length).padStart(2, '0')}`} title={text.revisions} titleId="writing-revisions-title" lead={text.revisionsLead} size="compact" />
+          <ol>
+            {entry.data.revisions.map((revision, index) => (
+              <li>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <time datetime={revision.date.toISOString()}>{formatDate(revision.date)}</time>
+                <p data-readable-copy>{revision.summary}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {entry.data.kind === 'note' && (entry.data.sources.length > 0 || explicitRelated.length > 0 || backlinks.length > 0) && (
+        <section class="writing-note-network" aria-labelledby="writing-note-network-title">
+          <RoomSectionHeader kicker={`NOTE CONNECTIONS · ${String(entry.data.sources.length + explicitRelated.length + backlinks.length).padStart(2, '0')}`} title={text.noteConnections} titleId="writing-note-network-title" lead={text.noteConnectionsLead} size="compact" />
+          {entry.data.sources.length > 0 && (
+            <section class="writing-note-network__group">
+              <div><h3>{text.sources}</h3><p>{text.sourcesLead}</p></div>
+              <ol>
+                {entry.data.sources.map((source, index) => (
+                  <li>
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <a href={source.url} target="_blank" rel="noreferrer"><b>{source.label}</b><i aria-hidden="true">↗</i></a>
+                    {source.note && <p data-readable-copy><small>{text.sourceNote}</small>{source.note}</p>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+          {explicitRelated.length > 0 && (
+            <section class="writing-note-network__group">
+              <div><h3>{text.relatedNotes}</h3></div>
+              <nav aria-label={text.relatedNotes}>{explicitRelated.map((candidate) => <a href={writingHref(candidate)} data-responsive-glass><span>{candidate.data.title}</span><i aria-hidden="true">↗</i></a>)}</nav>
+            </section>
+          )}
+          {backlinks.length > 0 && (
+            <section class="writing-note-network__group">
+              <div><h3>{text.backlinks}</h3></div>
+              <nav aria-label={text.backlinks}>{backlinks.map((candidate) => <a href={writingHref(candidate)} data-responsive-glass><span>{candidate.data.title}</span><i aria-hidden="true">↗</i></a>)}</nav>
+            </section>
+          )}
+        </section>
+      )}
+      {articleTopics.length > 0 && (
+        <section class="writing-topic-links">
+          <p class="section-kicker">{topicsText.topicLinks}</p>
+          <nav aria-label={topicsText.topicLinks}>
+            {articleTopics.map((topic) => <a href={topicHref(language, topic.key)} data-responsive-glass><span>{topic.label[language]}</span><i aria-hidden="true">↗</i></a>)}
+          </nav>
+        </section>
+      )}
+      {related.length > 0 && <section class="writing-related"><p class="section-kicker">{text.continueTopic}</p>{related.map((candidate) => <a href={writingHref(candidate)} data-responsive-glass><span>{candidate.data.title}</span><i aria-hidden="true">↗</i></a>)}</section>}
+  </RoomFrame>
+</BaseLayout>
+
+<style is:inline>
+  .writing-reading-progress{--reading-progress:0;position:fixed;z-index:55;top:0;left:0;width:100%;height:2px;pointer-events:none;background:color-mix(in srgb,var(--line) 72%,transparent)}
+  .writing-reading-progress i{display:block;width:100%;height:100%;background:var(--metal);box-shadow:0 0 1rem color-mix(in srgb,var(--metal) 58%,transparent);transform:scaleX(var(--reading-progress));transform-origin:left;transition:transform .18s var(--ease-smooth)}
+  .writing-reading-progress span{position:absolute;top:.7rem;right:1.5rem;color:var(--text-faint);font:.42rem/1 var(--font-mono);letter-spacing:.08em}
+  .writing-article__layout>aside a.is-current{color:var(--text);border-color:color-mix(in srgb,var(--metal) 38%,var(--line));transform:translateX(.35rem)}
+  .writing-feature-drawer{display:none}
+  .writing-revisions{width:min(68rem,100%);margin:auto;padding:5rem 0;border-top:1px solid var(--line)}
+  .writing-revisions>header{display:grid;grid-template-columns:minmax(12rem,.65fr) minmax(0,1.35fr);gap:clamp(2rem,6vw,6rem);align-items:start;margin-bottom:3rem}
+  .writing-revisions h2{margin:0;color:var(--text);font:400 clamp(2.7rem,4.5vw,4.5rem)/.95 var(--font-display);letter-spacing:-.04em}
+  .writing-revisions header div>p{max-width:35rem;margin:1rem 0 0;color:var(--text-faint);font:.78rem/1.75 var(--font-reading)}
+  .writing-revisions ol{margin:0;padding:0;border-top:1px solid var(--line);list-style:none}
+  .writing-revisions li{display:grid;grid-template-columns:2.5rem minmax(9rem,.45fr) minmax(0,1.55fr);gap:clamp(1rem,3vw,3rem);align-items:start;padding:1.6rem .8rem;border-bottom:1px solid var(--line)}
+  .writing-revisions li>span{color:var(--metal);font:.46rem/1.5 var(--font-mono)}
+  .writing-revisions time{color:var(--text-faint);font:.52rem/1.5 var(--font-mono)}
+  .writing-revisions li p{margin:0;color:var(--text-muted);font:.9rem/1.7 var(--font-reading)}
+  .writing-note-network{width:min(68rem,100%);margin:auto;padding:5rem 0;border-top:1px solid var(--line)}
+  .writing-note-network>header{display:grid;grid-template-columns:minmax(12rem,.65fr) minmax(0,1.35fr);gap:clamp(2rem,6vw,6rem);align-items:start;margin-bottom:3.5rem}
+  .writing-note-network h2{margin:0;color:var(--text);font:400 clamp(2.7rem,4.5vw,4.5rem)/.95 var(--font-display);letter-spacing:-.04em}
+  .writing-note-network>header div>p,.writing-note-network__group>div>p{max-width:35rem;margin:1rem 0 0;color:var(--text-faint);font:.78rem/1.75 var(--font-reading)}
+  .writing-note-network__group{display:grid;grid-template-columns:minmax(12rem,.65fr) minmax(0,1.35fr);gap:clamp(2rem,6vw,6rem);padding:2.3rem 0;border-top:1px solid var(--line)}
+  .writing-note-network__group h3{margin:0;color:var(--text);font:400 1.7rem/1 var(--font-display)}
+  .writing-note-network__group ol{margin:0;padding:0;list-style:none}
+  .writing-note-network__group li{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.65rem 1rem;padding:1.2rem .5rem;border-bottom:1px solid var(--line)}
+  .writing-note-network__group li>span{grid-row:1 / 3;color:var(--metal);font:.46rem/1.5 var(--font-mono)}
+  .writing-note-network__group li>a,.writing-note-network__group nav>a{display:flex;align-items:center;justify-content:space-between;gap:1rem;color:var(--text)}
+  .writing-note-network__group li>a b{font:400 1.25rem/1.25 var(--font-display)}
+  .writing-note-network__group a i{color:var(--metal);font-style:normal}
+  .writing-note-network__group li p{display:grid;gap:.35rem;margin:0;color:var(--text-muted);font:.82rem/1.65 var(--font-reading)}
+  .writing-note-network__group li p small{color:var(--text-faint);font:.43rem/1 var(--font-mono);letter-spacing:.08em}
+  .writing-note-network__group nav{border-top:1px solid var(--line)}
+  .writing-note-network__group nav>a{min-height:4.6rem;padding:0 1rem;border-bottom:1px solid var(--line);font:400 1.3rem/1.2 var(--font-display)}
+  .writing-detail-page--feature .writing-article__layout{grid-template-columns:17rem minmax(0,47rem);gap:clamp(4rem,7vw,8rem)}
+  .writing-feature-rail nav{counter-reset:feature-chapter}
+  .writing-feature-rail a{position:relative;overflow:hidden;min-height:4.2rem;align-items:center;padding-inline:.8rem}
+  .writing-feature-rail a::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:var(--metal);transform:scaleX(0);transform-origin:left;transition:transform .55s var(--ease-smooth)}
+  .writing-feature-rail a.is-current::after{transform:scaleX(1)}
+  .writing-detail-page--feature .writing-article__content>[data-feature-chapter]{position:relative;min-height:min(72svh,52rem);padding:1.5rem 0 7rem 2.4rem;border-left:1px solid color-mix(in srgb,var(--line) 78%,transparent);scroll-margin-top:8rem}
+  .writing-detail-page--feature .writing-article__content>[data-feature-chapter]::before{content:attr(data-chapter-number);position:absolute;top:2.15rem;right:calc(100% + .8rem);color:var(--metal);font:.44rem/1 var(--font-mono);letter-spacing:.08em}
+  .writing-detail-page--feature .writing-article__content>[data-feature-chapter]::after{content:"";position:absolute;top:2.3rem;left:-.22rem;width:.38rem;height:.38rem;border:1px solid var(--metal);border-radius:50%;background:var(--page-bg);box-shadow:0 0 0 0 color-mix(in srgb,var(--metal) 28%,transparent);transition:box-shadow .7s var(--ease-smooth),background .7s var(--ease-smooth)}
+  .writing-detail-page--feature .writing-article__content>[data-feature-chapter].is-current::after{background:var(--metal);box-shadow:0 0 0 .55rem color-mix(in srgb,var(--metal) 14%,transparent),0 0 2rem color-mix(in srgb,var(--metal) 36%,transparent)}
+  .writing-detail-page--feature .writing-article__content>[data-feature-chapter]>h2{transform-origin:left center;transition:transform .8s var(--ease-smooth),color .55s var(--ease-smooth)}
+  .writing-detail-page--feature .writing-article__content>[data-feature-chapter].is-current>h2{transform:translateX(.55rem)}
+  @media(max-width:640px){.writing-reading-progress span{right:.8rem}}
+  @media(max-width:640px){
+    .writing-revisions{padding:4rem 0}
+    .writing-revisions>header{grid-template-columns:1fr;gap:1.5rem}
+    .writing-revisions li{grid-template-columns:2rem 1fr;gap:.8rem 1rem}
+    .writing-revisions li p{grid-column:2}
+    .writing-note-network{padding:4rem 0}
+    .writing-note-network>header,.writing-note-network__group{grid-template-columns:1fr;gap:1.5rem}
+    .writing-feature-drawer{display:block;margin:2rem 0 0;border-block:1px solid var(--line)}
+    .writing-feature-drawer summary{display:flex;align-items:center;justify-content:space-between;min-height:4rem;color:var(--text);font:.58rem/1 var(--font-ui);letter-spacing:.08em;cursor:pointer;list-style:none}
+    .writing-feature-drawer summary::-webkit-details-marker{display:none}
+    .writing-feature-drawer[open] summary span{transform:rotate(45deg)}
+    .writing-feature-drawer summary span{color:var(--metal);transition:transform .4s var(--ease-smooth)}
+    .writing-feature-drawer nav{display:grid;padding-bottom:1rem}
+    .writing-feature-drawer a{display:grid;grid-template-columns:2rem 1fr;gap:.7rem;padding:1rem 0;border-top:1px solid var(--line);color:var(--text-muted);font:.62rem/1.5 var(--font-ui)}
+    .writing-feature-drawer a span{color:var(--metal);font-family:var(--font-mono)}
+    .writing-detail-page--feature .writing-article__content>[data-feature-chapter]{min-height:0;padding:1rem 0 5rem 1.4rem;scroll-margin-top:5rem}
+    .writing-detail-page--feature .writing-article__content>[data-feature-chapter]::before{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .writing-feature-rail a::after,.writing-detail-page--feature .writing-article__content>[data-feature-chapter]::after,.writing-detail-page--feature .writing-article__content>[data-feature-chapter]>h2,.writing-feature-drawer summary span{transition:none!important}
+    .writing-detail-page--feature .writing-article__content>[data-feature-chapter].is-current>h2{transform:none}
+  }
+  @media print{.writing-reading-progress,.writing-feature-drawer{display:none!important}.writing-detail-page--feature .writing-article__content>[data-feature-chapter]{min-height:0;padding:0;border:0}.writing-detail-page--feature .writing-article__content>[data-feature-chapter]::before,.writing-detail-page--feature .writing-article__content>[data-feature-chapter]::after{display:none}}
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-reading-shell]').forEach((shell) => {
+    const header = shell.querySelector<HTMLElement>('.room-header');
+    const article = shell.querySelector<HTMLElement>('.writing-article__content');
+    const progress = shell.querySelector<HTMLElement>('[data-reading-progress]');
+    const progressLabel = progress?.querySelector<HTMLElement>('span');
+    const isFeatureNarrative = shell.dataset.featureNarrative === 'true';
+    const tocLinks = Array.from(shell.querySelectorAll<HTMLAnchorElement>('[data-chapter-link][href^="#"]'));
+    if (isFeatureNarrative && article && !article.querySelector('[data-feature-chapter]')) {
+      let chapter: HTMLElement | null = null;
+      let chapterIndex = 0;
+      Array.from(article.children).forEach((child) => {
+        if (child.matches('h2[id]')) {
+          chapterIndex += 1;
+          chapter = document.createElement('section');
+          chapter.dataset.featureChapter = '';
+          chapter.dataset.chapterNumber = String(chapterIndex).padStart(2, '0');
+          article.insertBefore(chapter, child);
+        }
+        chapter?.append(child);
+      });
+    }
+    const headings = Array.from(article?.querySelectorAll<HTMLElement>('h2[id]') ?? []);
+    const featureChapters = Array.from(article?.querySelectorAll<HTMLElement>('[data-feature-chapter]') ?? []);
+    let previousY = window.scrollY;
+    let frame = 0;
+
+    const revealHeader = () => header?.classList.remove('is-reading-hidden');
+    const updateReadingState = () => {
+      frame = 0;
+      const currentY = window.scrollY;
+      const delta = currentY - previousY;
+      if (currentY < 120 || delta < -4) revealHeader();
+      else if (currentY > 160 && delta > 6) header?.classList.add('is-reading-hidden');
+      previousY = currentY;
+
+      if (article && progress) {
+        const articleTop = article.getBoundingClientRect().top + currentY;
+        const articleEnd = articleTop + article.offsetHeight;
+        const start = articleTop - window.innerHeight * .25;
+        const end = Math.max(start + 1, articleEnd - window.innerHeight * .72);
+        const ratio = Math.min(1, Math.max(0, (currentY - start) / (end - start)));
+        const percent = Math.round(ratio * 100);
+        progress.style.setProperty('--reading-progress', String(ratio));
+        progress.setAttribute('aria-valuenow', String(percent));
+        if (progressLabel) progressLabel.textContent = `${String(percent).padStart(2, '0')}%`;
+      }
+
+      if (headings.length > 0) {
+        const readingLine = currentY + window.innerHeight * .3;
+        let activeId = headings[0].id;
+        for (const heading of headings) {
+          if (heading.getBoundingClientRect().top + currentY <= readingLine) activeId = heading.id;
+          else break;
+        }
+        tocLinks.forEach((link) => {
+          const isCurrent = link.hash === `#${activeId}`;
+          link.classList.toggle('is-current', isCurrent);
+          if (isCurrent) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+        featureChapters.forEach((chapter) => {
+          chapter.classList.toggle('is-current', chapter.querySelector('h2')?.id === activeId);
+        });
+      }
+    };
+    const requestReadingUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateReadingState);
+    };
+
+    window.addEventListener('scroll', requestReadingUpdate, { passive: true });
+    window.addEventListener('resize', requestReadingUpdate, { passive: true });
+    window.addEventListener('pageshow', requestReadingUpdate);
+    shell.addEventListener('pointermove', (event) => {
+      if (event.clientY < 72) revealHeader();
+    }, { passive: true });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' || event.key === 'Home' || event.key === 'PageUp' || event.key === 'ArrowUp') revealHeader();
+    });
+    requestReadingUpdate();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-writing-print]').forEach((button) => button.addEventListener('click', () => window.print()));
+</script>

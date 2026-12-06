@@ -1,0 +1,44 @@
+---
+import type { Language } from '../i18n/ui';
+import { labCopy } from '../i18n/lab';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const text = labCopy[language].bench;
+---
+
+<div class="easing-observatory" data-easing-observatory data-playing="false">
+  <div class="easing-observatory__stage" aria-label={language === 'zh' ? '缓动动画轨道' : 'Easing animation track'}>
+    <div class="easing-observatory__grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="easing-observatory__track" aria-hidden="true">
+      <span class="easing-observatory__start"></span>
+      <span class="easing-observatory__line"></span>
+      <span class="easing-observatory__point" data-easing-point><i></i><b></b></span>
+      <span class="easing-observatory__finish"></span>
+    </div>
+    <div class="easing-observatory__labels"><span>{text.start}</span><span>{text.finish}</span></div>
+    <output class="easing-observatory__telemetry" data-easing-telemetry>0000 / 0000</output>
+  </div>
+
+  <form class="easing-observatory__controls" data-responsive-glass>
+    <label>
+      <span>{text.curveLabel}</span>
+      <select data-easing-curve>
+        {text.curves.map((curve) => <option value={curve.key} data-value={curve.value} data-note={curve.note}>{curve.label}</option>)}
+      </select>
+    </label>
+    <label>
+      <span>{text.durationLabel}</span>
+      <div><input type="range" min="600" max="3600" step="100" value="1800" data-easing-duration /><output data-easing-duration-output>1800</output><small>{text.durationUnit}</small></div>
+    </label>
+    <div class="easing-observatory__actions">
+      <button type="button" data-easing-replay><span>{text.replay}</span><i aria-hidden="true">↻</i></button>
+      <button type="button" data-easing-pause data-pause={text.pause} data-resume={text.resume}><span>{text.pause}</span><i aria-hidden="true">Ⅱ</i></button>
+    </div>
+    <div class="easing-observatory__readout">
+      <span>{text.currentCurve}</span>
+      <code data-easing-value>{text.curves[0].value}</code>
+      <p data-easing-note data-readable-copy>{text.curves[0].note}</p>
+    </div>
+  </form>
+</div>

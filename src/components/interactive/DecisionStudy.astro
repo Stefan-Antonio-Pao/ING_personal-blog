@@ -1,0 +1,163 @@
+---
+type DecisionOption = {
+  label: string;
+  title: string;
+  description: string;
+  reasons: string[];
+  result: string;
+};
+
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  instruction: string;
+  options: DecisionOption[];
+  conclusion?: string;
+}
+
+const { id, eyebrow, title, instruction, options, conclusion } = Astro.props;
+if (!/^[a-z0-9][a-z0-9-]*$/u.test(id)) throw new Error('DecisionStudy id must use lowercase English letters, numbers, and hyphens');
+if (options.length < 2) throw new Error(`DecisionStudy "${id}" requires at least two options`);
+const studyId = `decision-study-${id}`;
+---
+
+<section class="decision-study" id={studyId} data-decision-study aria-labelledby={`${studyId}-title`}>
+  <header class="decision-study__header">
+    <p>{eyebrow}</p>
+    <h3 id={`${studyId}-title`}>{title}</h3>
+    <span>{instruction}</span>
+  </header>
+
+  <div class="decision-study__tabs" data-decision-tabs aria-label={title}>
+    {options.map((option, index) => (
+      <button
+        type="button"
+        data-decision-tab
+        data-decision-index={index}
+        aria-controls={`${studyId}-panel-${index}`}
+      >
+        <span>{String(index + 1).padStart(2, '0')}</span>
+        {option.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="decision-study__panels">
+    {options.map((option, index) => (
+      <article
+        id={`${studyId}-panel-${index}`}
+        data-decision-panel
+        data-decision-index={index}
+      >
+        <span>{String(index + 1).padStart(2, '0')} · {option.label}</span>
+        <h4>{option.title}</h4>
+        <p>{option.description}</p>
+        <ul>
+          {option.reasons.map((reason) => <li>{reason}</li>)}
+        </ul>
+        <footer>{option.result}</footer>
+      </article>
+    ))}
+  </div>
+
+  {conclusion && <p class="decision-study__conclusion">{conclusion}</p>}
+</section>
+
+<style is:inline>
+  .decision-study{margin:4.5rem 0;padding:2rem 0;border-block:1px solid var(--line);color:var(--text)}
+  .decision-study__header{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:.8rem 2rem;padding-bottom:2rem}
+  .decision-study__header>p{grid-row:1 / 3;margin:.25rem 0 0;color:var(--metal);font:.46rem/1.5 var(--font-mono);letter-spacing:.14em;text-transform:uppercase}
+  .decision-study__header>h3{margin:0;color:var(--text);font:400 clamp(2rem,4vw,3.25rem)/1 var(--font-display);letter-spacing:-.025em}
+  .decision-study__header>span{color:var(--text-faint);font:.62rem/1.65 var(--font-ui)}
+  .decision-study__tabs{display:none;border-block:1px solid var(--line)}
+  .decision-study[data-enhanced="true"] .decision-study__tabs{display:grid;grid-template-columns:repeat(var(--decision-count),minmax(0,1fr))}
+  .decision-study__tabs button{display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:center;gap:.7rem;min-height:4rem;padding:.75rem 1rem;border:0;border-inline-end:1px solid var(--line);background:transparent;color:var(--text-faint);font:.58rem/1.4 var(--font-ui);text-align:left;cursor:pointer;transition:background .45s var(--ease-smooth),color .3s var(--ease-smooth)}
+  .decision-study__tabs button:last-child{border-inline-end:0}
+  .decision-study__tabs button span{color:var(--metal);font-family:var(--font-mono)}
+  .decision-study__tabs button:hover,.decision-study__tabs button:focus-visible,.decision-study__tabs button[aria-selected="true"]{background:color-mix(in srgb,var(--glass) 54%,transparent);color:var(--text);outline:none}
+  .decision-study__tabs button:focus-visible{box-shadow:inset 0 0 0 1px var(--metal)}
+  .decision-study__panels{display:grid;gap:1rem;padding-top:1.5rem}
+  .decision-study__panels article{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:1rem 1.5rem;margin:0;padding:2rem 0;border-bottom:1px solid var(--line)}
+  .decision-study__panels article>span{grid-row:1 / 5;color:var(--metal);font:.46rem/1.5 var(--font-mono);letter-spacing:.08em}
+  .decision-study__panels h4{margin:0;color:var(--text);font:400 clamp(1.65rem,3vw,2.35rem)/1.05 var(--font-display)}
+  .decision-study__panels p{margin:0;color:var(--text-muted)}
+  .decision-study__panels ul{display:grid;gap:.55rem;margin:.4rem 0 0;padding:0;list-style:none}
+  .decision-study__panels li{position:relative;padding-inline-start:1.25rem;color:var(--text-muted)}
+  .decision-study__panels li::before{content:"";position:absolute;top:.85em;left:0;width:.55rem;height:1px;background:var(--metal)}
+  .decision-study__panels footer{margin-top:.6rem;padding-top:1rem;border-top:1px solid color-mix(in srgb,var(--line) 74%,transparent);color:var(--text);font:.65rem/1.7 var(--font-ui)}
+  .decision-study[data-enhanced="true"] .decision-study__panels article[hidden]{display:none}
+  .decision-study[data-enhanced="true"] .decision-study__panels article:not([hidden]){animation:decision-study-enter .65s var(--ease-cinematic) both}
+  .decision-study__conclusion{margin:1.5rem 0 0;padding:1.25rem 1.5rem;border-inline-start:1px solid var(--metal);background:color-mix(in srgb,var(--glass) 42%,transparent);color:var(--text-muted)}
+  @keyframes decision-study-enter{from{opacity:.25;transform:translateY(1.5rem)}to{opacity:1;transform:none}}
+  @media(max-width:640px){
+    .decision-study{margin:3.5rem 0}
+    .decision-study__header{grid-template-columns:1fr}
+    .decision-study__header>p{grid-row:auto}
+    .decision-study[data-enhanced="true"] .decision-study__tabs{display:flex;overflow-x:auto;scrollbar-width:none}
+    .decision-study__tabs::-webkit-scrollbar{display:none}
+    .decision-study__tabs button{flex:0 0 min(13rem,76vw)}
+    .decision-study__panels article{grid-template-columns:1fr}
+    .decision-study__panels article>span{grid-row:auto}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .decision-study__tabs button{transition:none}
+    .decision-study[data-enhanced="true"] .decision-study__panels article:not([hidden]){animation:none}
+  }
+  @media print{
+    .decision-study__tabs{display:none!important}
+    .decision-study__panels article[hidden]{display:grid!important}
+    .decision-study__panels article{break-inside:avoid}
+  }
+</style>
+
+<script is:inline>
+  window.__initializeDecisionStudies ||= function initializeDecisionStudies() {
+    document.querySelectorAll('[data-decision-study]').forEach((study) => {
+      if (study.dataset.initialized === 'true') return;
+      const tabs = Array.from(study.querySelectorAll('[data-decision-tab]'));
+      const panels = Array.from(study.querySelectorAll('[data-decision-panel]'));
+      if (tabs.length < 2 || tabs.length !== panels.length) return;
+
+      study.dataset.initialized = 'true';
+      study.dataset.enhanced = 'true';
+      study.style.setProperty('--decision-count', String(tabs.length));
+      study.querySelector<HTMLElement>('[data-decision-tabs]')?.setAttribute('role', 'tablist');
+
+      const activate = (index, moveFocus = false) => {
+        const safeIndex = (index + tabs.length) % tabs.length;
+        tabs.forEach((tab, tabIndex) => {
+          const selected = tabIndex === safeIndex;
+          tab.setAttribute('role', 'tab');
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          if (selected && moveFocus) tab.focus();
+        });
+        panels.forEach((panel, panelIndex) => {
+          panel.setAttribute('role', 'tabpanel');
+          panel.setAttribute('aria-labelledby', tabs[panelIndex].id || `${study.id}-tab-${panelIndex}`);
+          tabs[panelIndex].id ||= `${study.id}-tab-${panelIndex}`;
+          panel.hidden = panelIndex !== safeIndex;
+        });
+      };
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activate(index));
+        tab.addEventListener('keydown', (event) => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          if (event.key === 'Home') activate(0, true);
+          else if (event.key === 'End') activate(tabs.length - 1, true);
+          else activate(index + (event.key === 'ArrowRight' ? 1 : -1), true);
+        });
+      });
+      activate(0);
+    });
+  };
+
+  if (!window.__decisionStudyPageLoadBound) {
+    window.__decisionStudyPageLoadBound = true;
+    document.addEventListener('astro:page-load', window.__initializeDecisionStudies);
+  }
+  window.__initializeDecisionStudies();
+</script>

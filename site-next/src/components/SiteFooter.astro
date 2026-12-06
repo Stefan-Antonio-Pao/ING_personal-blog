@@ -1,0 +1,21 @@
+---
+import { visibleProfileModules, type Lang } from '../content';
+import { copyFor } from '../content/page-copy';
+import { email, filing, github, pathFor } from '../lib/site';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = copyFor(lang);
+const profilePath = pathFor(lang, 'profile');
+const visible = new Set(visibleProfileModules.map(module => module.kind));
+const contact = visible.has('contact') ? `${profilePath}#contact` : `mailto:${email}`;
+---
+<footer class="site-footer">
+  <div class="site-bound footer-inner">
+    <span>{t('site.author')} <a class="icp-filing" href="https://beian.miit.gov.cn/" aria-label={t('footer.filingLabel')}>{filing}</a></span>
+    <div class="footer-links">
+      <a href={contact}>{t('footer.contact')}</a>
+      {visible.has('privacy') && <a href={`${profilePath}#privacy`}>{t('footer.privacy')}</a>}
+      <a href={github}>{t('footer.github')} ↗</a>
+    </div>
+  </div>
+</footer>

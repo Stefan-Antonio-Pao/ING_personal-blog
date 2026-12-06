@@ -1,0 +1,84 @@
+---
+import { privacyCopy } from '../i18n/privacy';
+import { otherLanguage, type Language } from '../i18n/ui';
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+import RoomSectionHeader from './RoomSectionHeader.astro';
+import RoomSurface from './RoomSurface.astro';
+import '../styles/privacy.css';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const text = privacyCopy[language];
+const alternateLanguage = otherLanguage(language);
+const analyticsEnabled = import.meta.env.PUBLIC_ANALYTICS_ENABLED === 'true';
+const email = 'stefanpao@outlook.com';
+---
+
+<RoomFrame
+  language={language}
+  activeRoom="privacy"
+  alternatePath={`/${alternateLanguage}/privacy/`}
+  className="privacy-room"
+  mainClass="privacy-main"
+  attributes={{ 'data-privacy-room': '', 'data-analytics-status': analyticsEnabled ? 'active' : 'inactive' }}
+>
+  <div slot="field" class="privacy-room__field" aria-hidden="true"><i></i><i></i><span></span><b></b></div>
+    <RoomHero
+      className="privacy-hero"
+      index="10"
+      count="DATA"
+      kicker={text.archiveCode}
+      title={text.title}
+      lead={text.lead}
+      railClass="privacy-hero__rail"
+    >
+      <small slot="copy-tail">{text.updated}</small>
+      <aside slot="aside" class="room-hero__aside" data-responsive-glass>
+        <span class:list={{ 'is-active': analyticsEnabled }} aria-hidden="true"><i></i></span>
+        <p>{text.statusLabel}</p>
+        <strong>{analyticsEnabled ? text.statusEnabled : text.statusDisabled}</strong>
+      </aside>
+    </RoomHero>
+
+    <section class="privacy-overview" aria-label={text.title}>
+      {text.overview.map((item) => (
+        <RoomSurface as="article"><span>{item.index}</span><h2>{item.title}</h2><p data-readable-copy>{item.description}</p></RoomSurface>
+      ))}
+    </section>
+
+    <section class="privacy-section privacy-section--local">
+      <RoomSectionHeader kicker={text.localLabel} title={text.localTitle} lead={text.localDescription} />
+      <div class="privacy-ledger" data-responsive-glass>
+        {text.localRows.map((row, index) => (
+          <div><span>0{index + 1}</span><code>{row.name}</code><p data-readable-copy>{row.purpose}</p><small>{row.duration}</small></div>
+        ))}
+      </div>
+    </section>
+
+    <section class="privacy-section privacy-section--analytics">
+      <RoomSectionHeader kicker={text.analyticsLabel} title={text.analyticsTitle} lead={text.analyticsDescription} />
+      <div class="privacy-data-grid">
+        <dl data-responsive-glass>
+          {text.analyticsRows.map((row) => <div><dt>{row.name}</dt><dd>{row.detail}</dd></div>)}
+        </dl>
+        <aside data-responsive-glass><h3>{text.excludedTitle}</h3><ul>{text.excludedItems.map((item) => <li>{item}</li>)}</ul></aside>
+      </div>
+    </section>
+
+    <section class="privacy-section privacy-section--contact">
+      <RoomSectionHeader kicker={text.contactLabel} title={text.contactTitle} lead={text.contactDescription} />
+      <dl class="privacy-contact-ledger" data-responsive-glass>
+        {text.contactRows.map((row, index) => <div><dt><span>0{index + 1}</span>{row.name}</dt><dd>{row.detail}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="privacy-choices">
+      <RoomSectionHeader kicker={text.choicesLabel} title={text.choicesTitle} />
+      <ol>{text.choices.map((choice, index) => <li data-responsive-glass><span>0{index + 1}</span><div><h3>{choice.title}</h3><p data-readable-copy>{choice.description}</p></div></li>)}</ol>
+      <nav>
+        <a href={`mailto:${email}?subject=${encodeURIComponent(language === 'zh' ? 'stefanpao.com 隐私请求' : 'stefanpao.com privacy request')}`} data-responsive-glass><span>{text.contactAction}</span><i aria-hidden="true">↗</i></a>
+        <a href={`/${language}/`}><span>{text.returnAction}</span><i aria-hidden="true">↖</i></a>
+      </nav>
+    </section>
+</RoomFrame>

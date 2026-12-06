@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-07-29",
+  "publicAssets": [
+    {
+      "path": "/favicon.svg",
+      "sha256": "96f9081aac8322f0f2fe74a528b29d4c0474008a48b2b0eab1706223ca36fc51",
+      "kind": "identity",
+      "rights": "self-created",
+      "title": {
+        "zh": "SP 站点图标",
+        "en": "SP site icon"
+      },
+      "creator": "Stefan Pao",
+      "use": {
+        "zh": "浏览器图标与站点识别",
+        "en": "Browser icon and site identity"
+      }
+    },
+    {
+      "path": "/og.png",
+      "sha256": "6f3951066d6f42ac458dae3040e64528855d37ef8b12bfd68faefa8e970e4027",
+      "kind": "image",
+      "rights": "generated-for-site",
+      "title": {
+        "zh": "深夜档案馆分享图",
+        "en": "The Nocturnal Archive social image"
+      },
+      "creator": "Stefan Pao",
+      "use": {
+        "zh": "链接分享预览",
+        "en": "Link-preview artwork"
+      }
+    },
+    {
+      "path": "/downloads/resume/stefan-pao-resume-zh.pdf",
+      "sha256": "114bdf37a9c0805e329dbbe96eaa615534a4092597657b5c47d12f57498eab01",
+      "kind": "document",
+      "rights": "self-created",
+      "title": {
+        "zh": "中文公开简历",
+        "en": "Public resume in Chinese"
+      },
+      "creator": "Stefan Pao",
+      "use": {
+        "zh": "个人档案下载",
+        "en": "Profile download"
+      }
+    },
+    {
+      "path": "/downloads/resume/stefan-pao-resume-en.pdf",
+      "sha256": "69f9f03122e7a28b8ac4b397fa7244d3037d0fd15ddfa9f0709351153e57674a",
+      "kind": "document",
+      "rights": "self-created",
+      "title": {
+        "zh": "英文公开简历",
+        "en": "Public resume in English"
+      },
+      "creator": "Stefan Pao",
+      "use": {
+        "zh": "个人档案下载",
+        "en": "Profile download"
+      }
+    },
+    {
+      "path": "/scripts/route-transitions.js",
+      "sha256": "f676248aa084c45e6fc31492a62931a6e2fd2bb0b6be0d4a348f81261c78a52c",
+      "kind": "code",
+      "rights": "self-created",
+      "title": {
+        "zh": "跨页面转场脚本",
+        "en": "Cross-page transition script"
+      },
+      "creator": "Stefan Pao",
+      "use": {
+        "zh": "同源展厅之间的共享元素转场",
+        "en": "Shared-element transitions between same-origin rooms"
+      }
+    },
+    {
+      "path": "/scripts/copy-feedback.js",
+      "sha256": "8734ae9097a0165db59d4726b76f15604a9f5606abe711f45272ac341e5d6ae0",
+      "kind": "code",
+      "rights": "self-created",
+      "title": {
+        "zh": "复制反馈脚本",
+        "en": "Clipboard feedback script"
+      },
+      "creator": "Stefan Pao",
+      "use": {
+        "zh": "页面链接、公开邮箱与代码块的复制反馈",
+        "en": "Copy feedback for page links, public email, and code blocks"
+      }
+    }
+  ],
+  "thirdParty": [
+    {
+      "name": "Astro",
+      "version": "7.1.1",
+      "license": "MIT",
+      "url": "https://astro.build/",
+      "role": {
+        "zh": "静态页面与内容构建",
+        "en": "Static pages and content build"
+      }
+    },
+    {
+      "name": "TypeScript",
+      "version": "6.0.3",
+      "license": "Apache-2.0",
+      "url": "https://www.typescriptlang.org/",
+      "role": {
+        "zh": "类型检查与交互代码",
+        "en": "Type checking and interaction code"
+      }
+    },
+    {
+      "name": "Cormorant Garamond",
+      "version": "5.3.0",
+      "license": "OFL-1.1",
+      "url": "https://fontsource.org/fonts/cormorant-garamond",
+      "role": {
+        "zh": "英文标题字体，本地打包",
+        "en": "Locally bundled English display type"
+      }
+    }
+  ]
+}

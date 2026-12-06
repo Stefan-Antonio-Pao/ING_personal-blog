@@ -1,0 +1,17 @@
+---
+import Site from '../layouts/Site.astro';
+import { copyFor } from '../content/page-copy';
+const t = copyFor('zh');
+---
+<Site lang="zh" title={t('error.title')} description={t('error.description')} noindex>
+  <section class="error">
+    <p class="kicker">404</p>
+    <h1>{t('error.heading')}</h1>
+    <p class="lead">{t('error.message')}</p>
+    <div class="actions">
+      <a class="action" href="/zh/">{t('error.home')}</a>
+      <a class="action action--quiet" href="/zh/projects/">{t('error.projects')}</a>
+      <a class="text-link" href="/en/" lang="en">{t('error.englishHome')}</a>
+    </div>
+  </section>
+</Site>

@@ -1,0 +1,108 @@
+---
+import type { Language } from '../i18n/ui';
+import type { LocalizedMusicTrack } from '../lib/music-library';
+
+interface Props {
+  language: Language;
+  tracks: LocalizedMusicTrack[];
+  labels: {
+    music: string;
+    library: string;
+    empty: string;
+    play: string;
+    pause: string;
+    previous: string;
+    next: string;
+    volume: string;
+    queue: string;
+    playing: string;
+    paused: string;
+    resume: string;
+    unavailable: string;
+  };
+}
+
+const { language, tracks, labels } = Astro.props;
+const first = tracks[0];
+---
+
+<aside
+  class:list={['music-popover', { 'has-tracks': tracks.length > 0 }]}
+  data-music-popover
+  data-music-player
+  data-language={language}
+  data-status-empty={labels.empty}
+  data-status-playing={labels.playing}
+  data-status-paused={labels.paused}
+  data-status-resume={labels.resume}
+  data-status-unavailable={labels.unavailable}
+  aria-hidden="true"
+>
+  <audio data-music-audio preload="metadata"></audio>
+
+  <header class="music-popover__summary">
+    <span class="music-popover__wave" data-music-wave aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div>
+      <small>{labels.library}</small>
+      <p data-music-status>{tracks.length === 0 ? labels.empty : labels.unavailable}</p>
+    </div>
+  </header>
+
+  {first && (
+    <div class="music-player__body" data-music-controls hidden>
+      <section class="music-player__current" aria-live="polite">
+        <small data-music-position>01 / {String(tracks.length).padStart(2, '0')}</small>
+        <strong data-music-title>{first.title}</strong>
+        <span data-music-artist>{first.artist}</span>
+      </section>
+
+      <div class="music-player__transport" role="group" aria-label={labels.music}>
+        <button type="button" data-music-previous aria-label={labels.previous}><span aria-hidden="true">‹</span></button>
+        <button
+          class="music-player__play"
+          type="button"
+          data-music-play
+          data-label-play={labels.play}
+          data-label-pause={labels.pause}
+          aria-label={labels.play}
+          aria-pressed="false"
+        ><span data-music-play-icon aria-hidden="true">▶</span></button>
+        <button type="button" data-music-next aria-label={labels.next}><span aria-hidden="true">›</span></button>
+      </div>
+
+      <label class="music-player__volume">
+        <span>{labels.volume}</span>
+        <input type="range" min="0" max="1" step="0.02" value="0.72" data-music-volume aria-label={labels.volume} />
+      </label>
+
+      <section class="music-player__queue" aria-label={labels.queue}>
+        <small>{labels.queue}</small>
+        <ol>
+          {tracks.map((track, index) => (
+            <li>
+              <button
+                type="button"
+                class={index === 0 ? 'is-current' : ''}
+                data-music-track
+                data-track-index={index}
+                data-track-id={track.id}
+                data-track-src={track.src}
+                data-track-title={track.title}
+                data-track-artist={track.artist}
+                aria-current={index === 0 ? 'true' : undefined}
+              >
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <strong>{track.title}</strong>
+                <small>{track.artist}</small>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  )}
+</aside>
+
+<script>
+  import '../scripts/music-player';
+</script>

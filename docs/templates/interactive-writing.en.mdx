@@ -1,0 +1,52 @@
+---
+language: en
+translationKey: stable-interactive-writing-key
+slug: stable-english-slug
+title: Title
+summary: State the specific subject of the piece in one or two sentences.
+kind: technical
+presentation: standard
+publicationStatus: draft
+disclosure: public
+publishedAt: 2026-01-01
+updatedAt: 2026-01-01
+revisions: []
+readingMinutes: 8
+topics: [shared-topic-key]
+featured: false
+order: 100
+---
+
+import DecisionStudy from '../../../components/interactive/DecisionStudy.astro';
+
+## Problem
+
+Explain the decision and the facts a reader needs before comparing the options.
+
+<DecisionStudy
+  id="stable-decision-id"
+  eyebrow="Decision study"
+  title="Two directions under consideration"
+  instruction="Choose a direction to inspect its rationale. With scripts unavailable, every option remains visible in sequence."
+  options={[
+    {
+      label: 'Direction one',
+      title: 'Specific name of direction one',
+      description: 'Explain the problem this direction addresses.',
+      reasons: ['One verifiable reason.', 'Another verifiable reason.'],
+      result: 'State the observed result, retained scope, or reason it was discarded.',
+    },
+    {
+      label: 'Direction two',
+      title: 'Specific name of direction two',
+      description: 'Explain the problem this direction addresses.',
+      reasons: ['One verifiable reason.', 'Another verifiable reason.'],
+      result: 'State the observed result, retained scope, or reason it was discarded.',
+    },
+  ]}
+  conclusion="State the final decision in one specific sentence."
+/>
+
+## Conclusion
+
+Return to the article body to record the decision, limitations, and next step.

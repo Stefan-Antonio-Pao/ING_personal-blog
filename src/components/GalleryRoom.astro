@@ -1,0 +1,104 @@
+---
+import type { GalleryEntry } from '../lib/gallery';
+import { galleryHref } from '../lib/gallery';
+import { galleryCopy, galleryKinds } from '../i18n/gallery';
+import { otherLanguage, type Language } from '../i18n/ui';
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+import '../styles/gallery.css';
+
+interface Props { language: Language; entries: GalleryEntry[] }
+const { language, entries } = Astro.props;
+const text = galleryCopy[language];
+const alternateLanguage = otherLanguage(language);
+---
+
+<RoomFrame
+  language={language}
+  activeRoom="gallery"
+  alternatePath={`/${alternateLanguage}/gallery/`}
+  className="gallery-room"
+  mainClass="gallery-main"
+  attributes={{ 'data-gallery-room': '' }}
+>
+  <div slot="field" class="gallery-room__wall" aria-hidden="true"><i></i><i></i><span></span></div>
+    <RoomHero
+      className="gallery-hero"
+      index="03"
+      count={String(entries.length).padStart(2, '0')}
+      kicker={text.archiveCode}
+      title={text.title}
+      lead={text.lead}
+      railClass="gallery-hero__rail"
+    >
+      <p slot="aside" class="room-hero__aside gallery-hero__count"><span>{String(entries.length).padStart(2, '0')}</span>{text.workCount(entries.length)}</p>
+    </RoomHero>
+
+    <nav class="gallery-filters" aria-label={text.filtersLabel} data-gallery-filters hidden>
+      {galleryKinds.map((kind, index) => (
+        <button type="button" class={kind === 'all' ? 'is-active' : ''} data-gallery-filter={kind} data-responsive-glass aria-pressed={kind === 'all' ? 'true' : 'false'} aria-controls="gallery-sequence">
+          <span>{String(index).padStart(2, '0')}</span><b>{text.filters[kind]}</b><i aria-hidden="true"></i>
+        </button>
+      ))}
+    </nav>
+
+    <p
+      class="sr-only"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      data-gallery-filter-status
+      data-gallery-result-template={text.filterResultCount(999).replace('999', '{count}')}
+    ></p>
+    <section class="gallery-sequence" id="gallery-sequence">
+      {entries.map((entry, index) => {
+        const preview = entry.data.media.find((media) => media.type === 'image');
+        return (
+          <article class={`gallery-work gallery-work--${(index % 4) + 1}`} data-gallery-entry data-gallery-kind={entry.data.kind}>
+            <a href={galleryHref(entry)} data-responsive-glass>
+              <figure>
+                {preview ? <img src={preview.src} srcset={preview.sources.length ? preview.sources.map((source) => `${source.src} ${source.width}w`).join(', ') : undefined} sizes="(max-width: 700px) 88vw, (max-width: 1100px) 62vw, 46vw" alt={preview.alt} width={preview.width} height={preview.height} loading="lazy" /> : <div class="gallery-work__sound" aria-hidden="true"><i></i><i></i><i></i><i></i></div>}
+                <figcaption><span>{String(index + 1).padStart(2, '0')}</span><small>{entry.data.series}</small></figcaption>
+              </figure>
+              <div><p>{text.kinds[entry.data.kind]} · {entry.data.createdAt}</p><h2>{entry.data.title}</h2><span data-readable-copy>{entry.data.summary}</span><b>{text.view}<i aria-hidden="true">↗</i></b></div>
+            </a>
+          </article>
+        );
+      })}
+      <p class="gallery-empty" data-gallery-empty data-gallery-filter-empty={text.filterEmpty} hidden={entries.length > 0}>{text.empty}</p>
+    </section>
+</RoomFrame>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery-room]').forEach((room) => {
+    const buttons = [...room.querySelectorAll<HTMLButtonElement>('[data-gallery-filter]')];
+    const entries = [...room.querySelectorAll<HTMLElement>('[data-gallery-entry]')];
+    const empty = room.querySelector<HTMLElement>('[data-gallery-empty]');
+    const filters = room.querySelector<HTMLElement>('[data-gallery-filters]');
+    const filterStatus = room.querySelector<HTMLElement>('[data-gallery-filter-status]');
+    const applyFilter = (filter: string, announce = true) => {
+      let visible = 0;
+      entries.forEach((entry) => {
+        const matches = filter === 'all' || entry.dataset.galleryKind === filter;
+        entry.hidden = !matches;
+        if (matches) visible += 1;
+      });
+      buttons.forEach((button) => {
+        const active = button.dataset.galleryFilter === filter;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      if (empty) {
+        empty.textContent = empty.dataset.galleryFilterEmpty ?? empty.textContent;
+        empty.hidden = visible !== 0;
+      }
+      if (announce && filterStatus) {
+        filterStatus.textContent = filterStatus.dataset.galleryResultTemplate?.replace('{count}', String(visible)) ?? '';
+      }
+    };
+    if (!filters || entries.length === 0) return;
+    buttons.forEach((button) => button.addEventListener('click', () => applyFilter(button.dataset.galleryFilter ?? 'all')));
+    applyFilter('all', false);
+    filters.hidden = false;
+  });
+</script>

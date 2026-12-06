@@ -1,0 +1,246 @@
+---
+import '../styles/global.css';
+import '../styles/route-transitions.css';
+import '../styles/room-header.css';
+import '../styles/room-system.css';
+import '../styles/clipboard.css';
+import '../styles/content-link-preview.css';
+import '../styles/focus-visibility.css';
+import '../styles/site-legal.css';
+import '../styles/fonts.css';
+import titleFont from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2?url';
+import InnerInteractionLayer from '../components/InnerInteractionLayer.astro';
+import RouteTransitions from '../components/RouteTransitions.astro';
+import SubhallLoading from '../components/SubhallLoading.astro';
+import CopyFeedback from '../components/CopyFeedback.astro';
+import ContentLinkPreview from '../components/ContentLinkPreview.astro';
+import IcpFiling from '../components/IcpFiling.astro';
+import type { Language } from '../i18n/ui';
+
+interface Props {
+  language: Language;
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  bodyClass?: string;
+  alternatePath?: string | null;
+  imagePath?: string;
+  robots?: string;
+  structuredData?: Record<string, unknown>;
+  ogType?: 'website' | 'article';
+}
+
+const {
+  language,
+  title,
+  description,
+  canonicalPath = `/${language}/`,
+  bodyClass = '',
+  alternatePath: alternatePathProp,
+  imagePath = '/og.png',
+  robots = 'index, follow',
+  structuredData,
+  ogType = 'website',
+} = Astro.props;
+
+const canonical = new URL(canonicalPath, Astro.site);
+const alternateLanguage = language === 'zh' ? 'en' : 'zh';
+const alternatePath = alternatePathProp === undefined
+  ? canonicalPath.replace(`/${language}/`, `/${alternateLanguage}/`)
+  : alternatePathProp;
+const alternate = alternatePath ? new URL(alternatePath, Astro.site) : null;
+const socialImage = new URL(imagePath, Astro.site);
+const isInnerPage = bodyClass.split(/\s+/u).includes('inner-page');
+const isHomePage = bodyClass.split(/\s+/u).includes('home-page');
+const locale = language === 'zh' ? 'zh_CN' : 'en_US';
+const alternateLocale = language === 'zh' ? 'en_US' : 'zh_CN';
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': new URL('/#website', Astro.site).href,
+      url: new URL('/', Astro.site).href,
+      name: 'Stefan Pao · The Nocturnal Archive',
+      inLanguage: ['zh-CN', 'en'],
+      author: { '@id': new URL('/#person', Astro.site).href },
+    },
+    {
+      '@type': 'Person',
+      '@id': new URL('/#person', Astro.site).href,
+      name: 'Stefan Pao',
+      url: new URL(`/${language}/profile/`, Astro.site).href,
+      sameAs: ['https://github.com/Stefan-Antonio-Pao'],
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical.href}#webpage`,
+      url: canonical.href,
+      name: title,
+      description,
+      inLanguage: language === 'zh' ? 'zh-CN' : 'en',
+      isPartOf: { '@id': new URL('/#website', Astro.site).href },
+      about: { '@id': new URL('/#person', Astro.site).href },
+    },
+    ...(structuredData ? [{ ...structuredData, '@id': `${canonical.href}#primary` }] : []),
+  ],
+};
+const serializedSchema = JSON.stringify(schema).replace(/</gu, '\\u003c');
+const analyticsEnabled = import.meta.env.PUBLIC_ANALYTICS_ENABLED === 'true';
+const analyticsEndpoint = import.meta.env.PUBLIC_ANALYTICS_ENDPOINT || '/api/analytics';
+const siteVersion = import.meta.env.PUBLIC_SITE_VERSION || '0.1.0';
+---
+
+<!doctype html>
+<html
+  lang={language}
+  data-theme="night"
+  data-effects="auto"
+  data-effects-quality="core-art"
+  class:list={{
+    'archive-locked': isHomePage,
+    'subhall-pending': isInnerPage,
+  }}
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <meta name="theme-color" content="#070811" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {isHomePage && <link rel="preload" href={titleFont} as="font" type="font/woff2" crossorigin="anonymous" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={language} href={canonical} />
+    {alternate && <link rel="alternate" hreflang={alternateLanguage} href={alternate} />}
+    <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site)} />
+    <link rel="alternate" type="application/rss+xml" title={language === 'zh' ? 'Stefan Pao 中文订阅' : 'Stefan Pao English Feed'} href={new URL(`/${language}/feed.xml`, Astro.site)} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Stefan Pao · The Nocturnal Archive" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1731" />
+    <meta property="og:image:height" content="909" />
+    <meta property="og:image:alt" content="Stefan Pao · The Nocturnal Archive · 深夜档案馆" />
+    <meta property="og:locale" content={locale} />
+    <meta property="og:locale:alternate" content={alternateLocale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    <script is:inline type="application/ld+json" set:html={serializedSchema}></script>
+    <title>{title}</title>
+    <RouteTransitions />
+    <noscript>
+      <style is:inline>
+        .archive-control,.mobile-menu-button{display:none!important}@media(max-width:980px){.site-header,.inner-page .site-header.room-header{position:relative!important;height:auto!important;display:block!important}.site-header .archive-nav{position:static!important;width:100%!important;height:auto!important;padding:1rem 0 0;opacity:1!important;visibility:visible!important;transform:none!important}}
+      </style>
+      {isHomePage && (
+        <style is:inline>
+          html.archive-locked,html.archive-locked body{overflow:auto}.archive-experience :is(.loading-scene,.opening-scene,.section-progress){display:none}.archive-experience :is(.archive-header,.archive-main){opacity:1;visibility:visible;transform:none}
+        </style>
+      )}
+    </noscript>
+    {isInnerPage && (
+      <style is:inline>
+        html.js.subhall-pending,
+        html.js.subhall-pending body.inner-page {
+          min-height: 100%;
+          overflow: hidden;
+          background: #070811;
+        }
+        html.js.subhall-pending body.inner-page > :not(.subhall-loading) {
+          opacity: 0 !important;
+          visibility: hidden !important;
+          pointer-events: none !important;
+        }
+        html.js.subhall-pending .subhall-loading {
+          position: fixed;
+          z-index: 999;
+          inset: 0;
+          width: 100dvw;
+          min-width: 100vw;
+          height: 100dvh;
+          display: grid;
+          min-height: 100svh;
+          place-items: center;
+          visibility: visible !important;
+          background: #070811;
+          color: #f2eefb;
+        }
+        html.js.subhall-pending[data-theme="day"],
+        html.js.subhall-pending[data-theme="day"] body.inner-page,
+        html.js.subhall-pending[data-theme="day"] .subhall-loading {
+          background: #efede9;
+          color: #332b2a;
+        }
+        @media (prefers-color-scheme: light) {
+          html.js.subhall-pending[data-theme="system"],
+          html.js.subhall-pending[data-theme="system"] body.inner-page,
+          html.js.subhall-pending[data-theme="system"] .subhall-loading {
+            background: #efede9;
+            color: #332b2a;
+          }
+        }
+      </style>
+    )}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // A blocked enhancement module must not leave static room content hidden.
+      if (document.documentElement.classList.contains('subhall-pending')) {
+        const release = window.setTimeout(() => {
+          document.documentElement.classList.remove('subhall-pending');
+          document.querySelector('[data-subhall-loading]')?.remove();
+        }, 1500);
+        document.addEventListener('archive:room-ready', () => window.clearTimeout(release), { once: true });
+      }
+      try {
+        const savedTheme = localStorage.getItem('archive-theme');
+        const savedEffects = localStorage.getItem('archive-effects');
+        if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+        if (savedEffects) document.documentElement.dataset.effects = savedEffects;
+      } catch {}
+    </script>
+  </head>
+  <body
+    class={bodyClass}
+    data-analytics-enabled={analyticsEnabled ? 'true' : 'false'}
+    data-analytics-endpoint={analyticsEndpoint}
+    data-site-version={siteVersion}
+  >
+    <a
+      class="skip-link sr-only archive-action"
+      href="#main-content"
+    ><span>{language === 'zh' ? '跳至正文' : 'Skip to content'}</span></a>
+    <p
+      class="sr-only"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      data-route-announcer
+      data-route-announcement-template={language === 'zh' ? '当前页面：{title}' : 'Current page: {title}'}
+    ></p>
+    {isInnerPage && <SubhallLoading language={language} />}
+    {isInnerPage && <div class="inner-page-texture" aria-hidden="true"></div>}
+    {isInnerPage && <InnerInteractionLayer />}
+    <slot />
+    {isInnerPage && (
+      <footer
+        class="site-filing-footer"
+        aria-label={language === 'zh' ? '网站备案信息' : 'Website filing information'}
+      >
+        <IcpFiling language={language} />
+      </footer>
+    )}
+    <ContentLinkPreview language={language} />
+    <CopyFeedback language={language} />
+    <script>
+      import '../scripts/responsive-glass';
+      import '../scripts/ambient-visibility';
+      import '../scripts/privacy-analytics';
+    </script>
+  </body>
+</html>

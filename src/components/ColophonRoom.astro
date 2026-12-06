@@ -1,0 +1,88 @@
+---
+import rightsRegister from '../data/rights-register.json';
+import { colophonCopy } from '../i18n/colophon';
+import { otherLanguage, type Language } from '../i18n/ui';
+import '../styles/colophon.css';
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+import RoomSectionHeader from './RoomSectionHeader.astro';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const text = colophonCopy[language];
+const alternateLanguage = otherLanguage(language);
+const email = 'stefanpao@outlook.com';
+type AssetRights = keyof typeof text.rightsLabels;
+const publicAssets = rightsRegister.publicAssets.map((asset) => ({ ...asset, rights: asset.rights as AssetRights }));
+---
+
+<RoomFrame
+  language={language}
+  activeRoom="colophon"
+  alternatePath={`/${alternateLanguage}/colophon/`}
+  className="colophon-room"
+  mainClass="colophon-main"
+  attributes={{ 'data-colophon-room': '' }}
+>
+  <div slot="field" class="colophon-room__field" aria-hidden="true"><i></i><i></i><span></span><b>11</b></div>
+    <RoomHero
+      className="colophon-hero"
+      index="11"
+      count="TYPE / RIGHTS"
+      kicker={text.archiveCode}
+      title={text.title}
+      lead={text.lead}
+      railClass="colophon-hero__rail"
+    >
+      <small slot="copy-tail">{text.updated}</small>
+      <div slot="aside" class="room-hero__aside colophon-hero__imprint" aria-hidden="true"><span>SP</span><i></i><small>MMXXVI</small></div>
+    </RoomHero>
+
+    <section class="colophon-construction">
+      <RoomSectionHeader kicker={text.constructionLabel} title={text.constructionTitle} />
+      <ol>
+        {text.constructionRows.map((row) => (
+          <li data-responsive-glass><span>{row.index}</span><h3>{row.title}</h3><p data-readable-copy>{row.detail}</p></li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="colophon-stack">
+      <RoomSectionHeader kicker={text.stackLabel} title={text.stackTitle} lead={text.stackDescription} />
+      <div>
+        {rightsRegister.thirdParty.map((item, index) => (
+          <a href={item.url} rel="external" data-responsive-glass>
+            <span>0{index + 1}</span>
+            <div><h3>{item.name}</h3><p data-readable-copy>{item.role[language]}</p></div>
+            <dl><div><dt>VERSION</dt><dd>{item.version}</dd></div><div><dt>LICENSE</dt><dd>{item.license}</dd></div></dl>
+            <i aria-hidden="true">↗</i>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="colophon-assets">
+      <RoomSectionHeader kicker={text.assetsLabel} title={text.assetsTitle} lead={text.assetsDescription} />
+      <div class="colophon-assets__ledger" data-responsive-glass>
+        <div class="colophon-assets__head" aria-hidden="true"><span>#</span><span>{text.assetColumns.item}</span><span>{text.assetColumns.use}</span><span>{text.assetColumns.status}</span></div>
+        {publicAssets.map((asset, index) => (
+          <article>
+            <span>{String(index + 1).padStart(2, '0')}</span>
+            <div><h3>{asset.title[language]}</h3><code>{asset.path}</code></div>
+            <p data-readable-copy>{asset.use[language]}</p>
+            <strong>{text.rightsLabels[asset.rights]}</strong>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="colophon-usage">
+      <RoomSectionHeader kicker={text.usageLabel} title={text.usageTitle} lead={text.licensesDescription} />
+      <ol>{text.usageItems.map((item, index) => <li data-responsive-glass><span>0{index + 1}</span><p data-readable-copy>{item}</p></li>)}</ol>
+      <nav>
+        <a href={`mailto:${email}?subject=${encodeURIComponent(language === 'zh' ? 'stefanpao.com 授权与转载' : 'stefanpao.com licensing enquiry')}`} data-responsive-glass><span>{text.contactAction}</span><i aria-hidden="true">↗</i></a>
+        <a href={`/${language}/privacy/`} data-responsive-glass><span>{text.privacyAction}</span><i aria-hidden="true">→</i></a>
+        <a href={`/${language}/`}><span>{text.returnAction}</span><i aria-hidden="true">↖</i></a>
+      </nav>
+    </section>
+</RoomFrame>

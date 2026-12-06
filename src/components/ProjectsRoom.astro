@@ -1,0 +1,257 @@
+---
+import '../styles/projects.css';
+import type { ProjectEntry } from '../lib/projects';
+import { projectHref } from '../lib/projects';
+import { projectCopy } from '../i18n/projects';
+import { copy, otherLanguage, type Language } from '../i18n/ui';
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+
+interface Props {
+  language: Language;
+  projects: ProjectEntry[];
+}
+
+const { language, projects } = Astro.props;
+const text = projectCopy[language];
+const roomText = copy[language].rooms.projects;
+const alternateLanguage = otherLanguage(language);
+const featured = projects.find((project) => project.data.featured) ?? projects[0];
+const remaining = projects.filter((project) => project.id !== featured?.id);
+const completeCount = projects.filter((project) => project.data.status === 'complete').length;
+const activeCount = projects.filter((project) => project.data.status === 'in-progress' || project.data.status === 'mvp').length;
+const filters = ['all', 'signature', 'impact', 'engineering', 'in-progress'] as const;
+const roleOrder = ['design', 'development', 'research', 'ai', 'testing', 'content'] as const;
+const years = [...new Set(projects.flatMap((project) => project.data.years))].sort((a, b) => Number(b) - Number(a));
+const roles = roleOrder.filter((role) => projects.some((project) => project.data.roleTags.includes(role)));
+const statusOrder = ['complete', 'in-progress', 'mvp', 'archived'] as const;
+const statuses = statusOrder.filter((status) => projects.some((project) => project.data.status === status));
+---
+
+<RoomFrame
+  language={language}
+  activeRoom="projects"
+  alternatePath={`/${alternateLanguage}/projects/`}
+  className="projects-room"
+  mainClass="projects-main"
+  attributes={{ 'data-projects-room': '' }}
+>
+  <Fragment slot="field">
+    <div class="projects-room__grid" aria-hidden="true"></div>
+    <div class="projects-room__beam" aria-hidden="true"><i></i><i></i></div>
+  </Fragment>
+    <RoomHero
+      as="section"
+      className="projects-hero"
+      index="01"
+      count="08"
+      kicker={text.archiveCode}
+      title={text.title}
+      lead={text.lead}
+      titleId="projects-title"
+      railClass="projects-hero__rail"
+      copyClass="projects-hero__copy"
+    >
+      <dl slot="aside" class="room-hero__aside projects-stats" aria-label={roomText.description}>
+        <div><dt>{text.counts.records}</dt><dd>{String(projects.length).padStart(2, '0')}</dd></div>
+        <div><dt>{text.counts.complete}</dt><dd>{String(completeCount).padStart(2, '0')}</dd></div>
+        <div><dt>{text.counts.active}</dt><dd>{String(activeCount).padStart(2, '0')}</dd></div>
+      </dl>
+    </RoomHero>
+
+    <nav class="project-filters" aria-label={text.filtersLabel} data-project-primary-filters hidden>
+      {filters.map((filter, index) => (
+        <button type="button" class={filter === 'all' ? 'is-active' : ''} data-project-filter={filter} data-responsive-glass aria-pressed={filter === 'all' ? 'true' : 'false'}>
+          <span>{String(index).padStart(2, '0')}</span><b>{text.filters[filter]}</b><i aria-hidden="true"></i>
+        </button>
+      ))}
+    </nav>
+
+    <section class="project-browse" aria-label={text.browseLabel} data-project-browse hidden>
+      <label>
+        <span>{text.facets.year}</span>
+        <select data-project-year>
+          <option value="">{text.facets.allYears}</option>
+          {years.map((year) => <option value={year}>{year}</option>)}
+        </select>
+      </label>
+      <label>
+        <span>{text.facets.role}</span>
+        <select data-project-role>
+          <option value="">{text.facets.allRoles}</option>
+          {roles.map((role) => <option value={role}>{text.roles[role]}</option>)}
+        </select>
+      </label>
+      <label>
+        <span>{text.facets.status}</span>
+        <select data-project-status>
+          <option value="">{text.facets.allStatuses}</option>
+          {statuses.map((status) => <option value={status}>{text.statuses[status]}</option>)}
+        </select>
+      </label>
+      <p data-project-count data-template={text.facets.resultCount} aria-live="polite">
+        {text.facets.resultCount.replace('{count}', String(projects.length))}
+      </p>
+      <button type="button" data-project-reset disabled>
+        <span>{text.facets.reset}</span><i aria-hidden="true">↺</i>
+      </button>
+    </section>
+
+    {featured && (
+      <article
+        class="project-feature"
+        data-project-entry
+        data-project-group={featured.data.group}
+        data-project-status={featured.data.status}
+        data-project-years={featured.data.years.join(' ')}
+        data-project-roles={featured.data.roleTags.join(' ')}
+      >
+        <div class="project-feature__visual" aria-hidden="true">
+          <span class="project-feature__orbit project-feature__orbit--outer"></span>
+          <span class="project-feature__orbit project-feature__orbit--inner"></span>
+          <span class="project-feature__core"></span>
+          <b>CC–001</b>
+        </div>
+        <div class="project-feature__copy">
+          <div class="project-record__meta"><span>{text.groups[featured.data.group]}</span><i></i><span>{text.statuses[featured.data.status]}</span></div>
+          <h2>{featured.data.title}</h2>
+          <p class="project-record__subtitle" data-readable-label>{featured.data.subtitle}</p>
+          <p data-readable-copy>{featured.data.summary}</p>
+          <dl class="project-feature__facts">
+            <div><dt>{text.year}</dt><dd>{featured.data.years.join(' / ')}</dd></div>
+            <div><dt>{text.role}</dt><dd>{featured.data.role}</dd></div>
+            {featured.data.evidence[0] && <div><dt>{text.outcome}</dt><dd>{featured.data.evidence[0].value}</dd></div>}
+          </dl>
+          <ul class="project-record__themes" aria-label={text.stack}>{featured.data.themes.map((theme) => <li>{theme}</li>)}</ul>
+          <a class="project-record__link" href={projectHref(featured)} data-responsive-glass><span>{text.viewRecord}</span><i aria-hidden="true">↗</i></a>
+        </div>
+      </article>
+    )}
+
+    <section class="project-ledger" aria-label={roomText.title}>
+      {remaining.map((project, index) => (
+        <article
+          class="project-ledger__entry"
+          data-project-entry
+          data-project-group={project.data.group}
+          data-project-status={project.data.status}
+          data-project-years={project.data.years.join(' ')}
+          data-project-roles={project.data.roleTags.join(' ')}
+        >
+          <span class="project-ledger__number">{String(index + 2).padStart(2, '0')}</span>
+          <div class="project-ledger__identity">
+            <p data-ui-copy>{text.groups[project.data.group]} · {text.statuses[project.data.status]}</p>
+            <h2>{project.data.title}</h2>
+            <span>{project.data.subtitle}</span>
+          </div>
+          <p class="project-ledger__summary" data-readable-copy>{project.data.summary}</p>
+          <div class="project-ledger__facts">
+            <span>{text.period} · {project.data.period}</span>
+            <span>{text.role} · {project.data.role}</span>
+            {project.data.evidence[0] && <span>{text.outcome} · {project.data.evidence[0].value}</span>}
+          </div>
+          <a href={projectHref(project)} aria-label={`${text.viewRecord}: ${project.data.title}`} data-responsive-glass><span>{text.viewRecord}</span><i aria-hidden="true">↗</i></a>
+        </article>
+      ))}
+    </section>
+
+    <p class="project-empty" data-project-empty hidden>{text.noResults}</p>
+</RoomFrame>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-projects-room]').forEach((room) => {
+    const buttons = [...room.querySelectorAll<HTMLButtonElement>('[data-project-filter]')];
+    const entries = [...room.querySelectorAll<HTMLElement>('[data-project-entry]')];
+    const empty = room.querySelector<HTMLElement>('[data-project-empty]');
+    const primaryFilters = room.querySelector<HTMLElement>('[data-project-primary-filters]');
+    const browse = room.querySelector<HTMLElement>('[data-project-browse]');
+    const year = room.querySelector<HTMLSelectElement>('[data-project-year]');
+    const role = room.querySelector<HTMLSelectElement>('[data-project-role]');
+    const status = room.querySelector<HTMLSelectElement>('[data-project-status]');
+    const count = room.querySelector<HTMLElement>('[data-project-count]');
+    const reset = room.querySelector<HTMLButtonElement>('[data-project-reset]');
+
+    if (!primaryFilters || !browse || !year || !role || !status || !count || !reset || buttons.length === 0 || entries.length === 0) return;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    const validTypes = new Set(buttons.map((button) => button.dataset.projectFilter ?? ''));
+    const validYears = new Set([...year.options].map((option) => option.value));
+    const validRoles = new Set([...role.options].map((option) => option.value));
+    const validStatuses = new Set([...status.options].map((option) => option.value));
+    let activeType = 'all';
+
+    const tokens = (value = '') => value.split(' ').filter(Boolean);
+    const selectedOrDefault = (params: URLSearchParams, key: string, valid: Set<string>) => {
+      const value = params.get(key) ?? '';
+      return valid.has(value) ? value : '';
+    };
+
+    const restoreFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const requestedType = params.get('type') ?? 'all';
+      activeType = validTypes.has(requestedType) ? requestedType : 'all';
+      year.value = selectedOrDefault(params, 'year', validYears);
+      role.value = selectedOrDefault(params, 'role', validRoles);
+      status.value = selectedOrDefault(params, 'status', validStatuses);
+    };
+
+    const syncUrl = () => {
+      const url = new URL(window.location.href);
+      const values = { type: activeType === 'all' ? '' : activeType, year: year.value, role: role.value, status: status.value };
+      Object.entries(values).forEach(([key, value]) => {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      });
+      window.history.replaceState(window.history.state, '', url);
+    };
+
+    const applyFilters = ({ updateUrl = true, animate = true } = {}) => {
+      let visible = 0;
+      entries.forEach((entry) => {
+        const match = (activeType === 'all' || entry.dataset.projectGroup === activeType)
+          && (!year.value || tokens(entry.dataset.projectYears).includes(year.value))
+          && (!role.value || tokens(entry.dataset.projectRoles).includes(role.value))
+          && (!status.value || entry.dataset.projectStatus === status.value);
+        entry.hidden = !match;
+        entry.classList.remove('is-filtering-in');
+        if (match) {
+          visible += 1;
+          if (animate) requestAnimationFrame(() => entry.classList.add('is-filtering-in'));
+        }
+      });
+      buttons.forEach((button) => {
+        const active = button.dataset.projectFilter === activeType;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      if (empty) empty.hidden = visible !== 0;
+      count.textContent = (count.dataset.template ?? '{count}').replace('{count}', String(visible));
+      reset.disabled = activeType === 'all' && !year.value && !role.value && !status.value;
+      if (updateUrl) syncUrl();
+    };
+
+    primaryFilters.hidden = false;
+    browse.hidden = false;
+    restoreFromUrl();
+    applyFilters({ updateUrl: false, animate: false });
+
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      activeType = button.dataset.projectFilter ?? 'all';
+      applyFilters();
+    }, { signal }));
+    [year, role, status].forEach((control) => control.addEventListener('change', () => applyFilters(), { signal }));
+    reset.addEventListener('click', () => {
+      activeType = 'all';
+      year.value = '';
+      role.value = '';
+      status.value = '';
+      applyFilters();
+    }, { signal });
+    window.addEventListener('popstate', () => {
+      restoreFromUrl();
+      applyFilters({ updateUrl: false });
+    }, { signal });
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true, signal });
+  });
+</script>

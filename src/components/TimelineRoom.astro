@@ -1,0 +1,293 @@
+---
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+import { profileCopy } from '../i18n/profile';
+import { timelineCopy, timelineFilters } from '../i18n/timeline';
+import { otherLanguage, type Language } from '../i18n/ui';
+import '../styles/now-timeline.css';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const text = timelineCopy[language];
+const events = profileCopy[language].timeline;
+const alternateLanguage = otherLanguage(language);
+const localHref = (href: string) => href === '/' ? `/${language}/` : `/${language}${href}`;
+---
+
+<RoomFrame
+  language={language}
+  activeRoom="timeline"
+  alternatePath={`/${alternateLanguage}/timeline/`}
+  className="timeline-room"
+  mainClass="timeline-main"
+  attributes={{ 'data-timeline-room': '', 'data-timeline-scale': 'detail' }}
+>
+  <div slot="field" class="timeline-room__field" aria-hidden="true"><i></i><i></i><span></span></div>
+    <RoomHero
+      className="timeline-hero"
+      index="05"
+      count={String(events.length).padStart(2, '0')}
+      kicker={text.archiveCode}
+      title={text.title}
+      lead={text.lead}
+      titleId="timeline-title"
+      railClass="timeline-hero__rail"
+      copyClass="timeline-hero__copy"
+    >
+      <dl slot="aside" class="room-hero__aside timeline-range" data-responsive-glass>
+        <dt>{text.rangeLabel}</dt><dd>{text.range}</dd>
+      </dl>
+    </RoomHero>
+
+    <nav class="timeline-filters" aria-label={text.filterLabel}>
+      {timelineFilters.map((filter, index) => (
+        <button type="button" class={filter === 'all' ? 'is-active' : ''} data-timeline-filter={filter} data-responsive-glass aria-pressed={filter === 'all' ? 'true' : 'false'}>
+          <span>{String(index).padStart(2, '0')}</span><b>{text.filters[filter]}</b><i aria-hidden="true"></i>
+        </button>
+      ))}
+    </nav>
+
+    <div class="timeline-scale" data-timeline-scale-control data-responsive-glass>
+      <span>{text.scaleLabel}</span>
+      <div role="group" aria-label={text.scaleLabel}>
+        <button type="button" data-timeline-scale-mode="overview" aria-pressed="false">{text.scales.overview}</button>
+        <button type="button" class="is-active" data-timeline-scale-mode="detail" aria-pressed="true">{text.scales.detail}</button>
+      </div>
+    </div>
+
+    <section class="timeline-track" aria-live="polite">
+      <ol>
+        {events.map((event, index) => (
+          <li data-timeline-entry data-timeline-category={event.category}>
+            <time>{event.period}</time>
+            <span class="timeline-track__marker" aria-hidden="true"><i></i><b>{String(index + 1).padStart(2, '0')}</b></span>
+            <article data-responsive-glass>
+              <p data-ui-copy>{text.filters[event.category]} · {event.context}</p>
+              <h2>{event.title}</h2>
+              <div data-timeline-detail data-readable-copy>{event.description}</div>
+              {event.href && (
+                <a href={localHref(event.href)} data-timeline-detail aria-label={`${text.view}: ${event.title}`}>
+                  <span>{text.view}</span><i aria-hidden="true">↗</i>
+                </a>
+              )}
+            </article>
+          </li>
+        ))}
+      </ol>
+      <p class="timeline-empty" data-timeline-empty hidden>{text.empty}</p>
+    </section>
+</RoomFrame>
+
+<style is:inline>
+  .timeline-scale {
+    --glass-x: 50%;
+    --glass-y: 50%;
+    --glass-intensity: 0;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: max-content;
+    min-height: 3rem;
+    margin: 1rem 0 0 auto;
+    padding: .35rem .4rem .35rem 1rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--glass-highlight) 4%, transparent), color-mix(in srgb, var(--glass-strong) 72%, transparent));
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+  }
+
+  .timeline-scale::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle 5rem at var(--glass-x) var(--glass-y), color-mix(in srgb, var(--accent) 16%, transparent), transparent 72%);
+    opacity: var(--glass-intensity);
+    transition: opacity .45s var(--ease-smooth);
+  }
+
+  .timeline-scale > span,
+  .timeline-scale > div {
+    position: relative;
+    z-index: 1;
+  }
+
+  .timeline-scale > span {
+    color: var(--text-faint);
+    font: .45rem/1 var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .timeline-scale > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(4.4rem, 1fr));
+    border: 1px solid var(--line);
+  }
+
+  .timeline-scale button {
+    min-height: 2.15rem;
+    padding: 0 .8rem;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: transparent;
+    color: var(--text-faint);
+    cursor: pointer;
+    font: .55rem/1 var(--font-ui);
+    letter-spacing: .08em;
+    transition: color .25s ease, background .45s var(--ease-smooth);
+  }
+
+  .timeline-scale button:last-child {
+    border-right: 0;
+  }
+
+  .timeline-scale button:hover,
+  .timeline-scale button:focus-visible,
+  .timeline-scale button.is-active {
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    color: var(--text);
+    outline: 0;
+  }
+
+  .timeline-room .timeline-track li {
+    transition: min-height .72s var(--ease-cinematic), padding .72s var(--ease-cinematic);
+  }
+
+  .timeline-room .timeline-track li > article {
+    transition: translate .65s var(--ease-cinematic), border-color .45s var(--ease-smooth), padding .72s var(--ease-cinematic);
+  }
+
+  .timeline-room .timeline-track h2 {
+    transition: margin .62s var(--ease-cinematic), font-size .62s var(--ease-cinematic);
+  }
+
+  .timeline-room .timeline-track [data-timeline-detail] {
+    max-height: 14rem;
+    overflow: hidden;
+    opacity: 1;
+    visibility: visible;
+    transition: max-height .62s var(--ease-cinematic), margin .62s var(--ease-cinematic), min-height .62s var(--ease-cinematic), opacity .32s ease, border-color .32s ease, visibility 0s;
+  }
+
+  .timeline-room[data-timeline-scale="overview"] .timeline-track {
+    padding-block: clamp(4rem, 7vw, 6rem);
+  }
+
+  .timeline-room[data-timeline-scale="overview"] .timeline-track li {
+    min-height: 13rem;
+    padding-block: .8rem;
+  }
+
+  .timeline-room[data-timeline-scale="overview"] .timeline-track li > time {
+    padding-top: 1.25rem;
+  }
+
+  .timeline-room[data-timeline-scale="overview"] .timeline-track__marker {
+    padding-top: 1rem;
+  }
+
+  .timeline-room[data-timeline-scale="overview"] .timeline-track li > article {
+    padding: 1.3rem 1.5rem;
+  }
+
+  .timeline-room[data-timeline-scale="overview"] .timeline-track h2 {
+    margin: .8rem 0 0;
+    font-size: clamp(1.65rem, 2.45vw, 2.35rem);
+  }
+
+  .timeline-room[data-timeline-scale="overview"] .timeline-track [data-timeline-detail] {
+    max-height: 0;
+    min-height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    border-color: transparent;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: max-height .52s var(--ease-cinematic), margin .52s var(--ease-cinematic), min-height .52s var(--ease-cinematic), opacity .22s ease, border-color .22s ease, visibility 0s .52s;
+  }
+
+  @media (max-width: 980px) {
+    .timeline-scale {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .timeline-scale::before,
+    .timeline-scale button,
+    .timeline-room .timeline-track li,
+    .timeline-room .timeline-track li > article,
+    .timeline-room .timeline-track h2,
+    .timeline-room .timeline-track [data-timeline-detail] {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .timeline-scale {
+      display: none;
+    }
+
+    .timeline-room[data-timeline-scale="overview"] .timeline-track [data-timeline-detail] {
+      max-height: none;
+      min-height: initial;
+      margin-top: initial;
+      margin-bottom: initial;
+      border-color: var(--line);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-timeline-room]').forEach((room) => {
+    const buttons = [...room.querySelectorAll<HTMLButtonElement>('[data-timeline-filter]')];
+    const scaleButtons = [...room.querySelectorAll<HTMLButtonElement>('[data-timeline-scale-mode]')];
+    const entries = [...room.querySelectorAll<HTMLElement>('[data-timeline-entry]')];
+    const empty = room.querySelector<HTMLElement>('[data-timeline-empty]');
+    const desktopScale = window.matchMedia('(min-width: 981px)');
+    let preferredScale = 'detail';
+
+    const applyFilter = (filter: string) => {
+      let visible = 0;
+      entries.forEach((entry) => {
+        const matches = filter === 'all' || entry.dataset.timelineCategory === filter;
+        entry.hidden = !matches;
+        entry.classList.remove('is-filtering-in');
+        if (matches) {
+          visible += 1;
+          requestAnimationFrame(() => entry.classList.add('is-filtering-in'));
+        }
+      });
+      buttons.forEach((button) => {
+        const active = button.dataset.timelineFilter === filter;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      if (empty) empty.hidden = visible !== 0;
+    };
+
+    const applyScale = (scale: string, remember = true) => {
+      if (remember && desktopScale.matches) preferredScale = scale;
+      const activeScale = desktopScale.matches ? scale : 'detail';
+      room.dataset.timelineScale = activeScale;
+      scaleButtons.forEach((button) => {
+        const active = button.dataset.timelineScaleMode === activeScale;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    };
+
+    buttons.forEach((button) => button.addEventListener('click', () => applyFilter(button.dataset.timelineFilter ?? 'all')));
+    scaleButtons.forEach((button) => button.addEventListener('click', () => applyScale(button.dataset.timelineScaleMode ?? 'detail')));
+    const syncScale = () => applyScale(preferredScale, false);
+    desktopScale.addEventListener?.('change', syncScale);
+    applyScale('detail', false);
+  });
+</script>

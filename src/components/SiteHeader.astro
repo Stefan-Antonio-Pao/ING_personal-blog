@@ -1,0 +1,224 @@
+---
+import { copy, otherLanguage, type Language } from '../i18n/ui';
+import CommandPalette from './CommandPalette.astro';
+import ControlRouteIcon from './ControlRouteIcon.astro';
+import MusicPlayer from './MusicPlayer.astro';
+import { controlRouteGroups } from '../data/control-routes';
+import { localizedMusicTracks } from '../lib/music-library';
+import { clipboardCopy } from '../i18n/clipboard';
+
+interface Props {
+  language: Language;
+  activeRoom?: string;
+  alternatePath?: string;
+  mode?: 'archive' | 'room';
+}
+
+const {
+  language,
+  activeRoom = '',
+  alternatePath = `/${otherLanguage(language)}/${activeRoom}/`,
+  mode = 'room',
+} = Astro.props;
+const text = copy[language];
+const alternateLanguage = otherLanguage(language);
+const alternateLabel = alternateLanguage === 'zh' ? '中文' : 'EN';
+const navigationId = mode === 'archive' ? 'primary-navigation' : 'room-primary-navigation';
+const controlId = mode === 'archive' ? 'archive-control-center' : 'room-control-center';
+const commandId = mode === 'archive' ? 'archive-command-palette' : 'room-command-palette';
+const headerClass = mode === 'archive' ? 'archive-header site-header' : 'archive-header room-header site-header';
+const archiveHref = mode === 'room' ? `/${language}/?view=archive#archive-overview` : `/${language}/`;
+const musicTracks = localizedMusicTracks(language);
+const clipboardText = clipboardCopy[language];
+---
+
+<header
+  class={headerClass}
+  data-archive-chrome
+  data-room-header={mode === 'room' ? '' : undefined}
+  data-header-mode={mode}
+>
+  <a class="archive-seal" href={`/${language}/`} aria-label={text.nav.archive} data-route-chrome="seal">
+    <span>SP</span><small>ARCHIVE</small>
+  </a>
+
+  <button
+    class="mobile-menu-button"
+    type="button"
+    aria-expanded="false"
+    aria-controls={navigationId}
+    data-menu-toggle
+    data-room-menu-toggle
+  >
+    <span class="sr-only" data-menu-label>{text.controls.menu}</span>
+    <i></i><i></i>
+  </button>
+
+  <nav
+    class="archive-nav"
+    id={navigationId}
+    aria-label={language === 'zh' ? '一级导航' : 'Primary navigation'}
+    data-primary-nav
+    data-room-primary-nav
+    data-route-chrome="navigation"
+    tabindex="-1"
+  >
+    <div class="archive-nav__heading" aria-hidden="true">
+      <small>01—05</small>
+      <strong>{language === 'zh' ? '展厅导航' : 'Navigation'}</strong>
+    </div>
+    <a class={activeRoom === 'archive' ? 'is-active' : ''} href={archiveHref}>{text.nav.archive}</a>
+    <a class={activeRoom === 'projects' ? 'is-active' : ''} href={`/${language}/projects/`}>{text.nav.projects}</a>
+    <a class={activeRoom === 'writing' ? 'is-active' : ''} href={`/${language}/writing/`}>{text.nav.writing}</a>
+    <a class={activeRoom === 'gallery' ? 'is-active' : ''} href={`/${language}/gallery/`}>{text.nav.gallery}</a>
+    <a class={activeRoom === 'profile' ? 'is-active' : ''} href={`/${language}/profile/`}>{text.nav.profile}</a>
+  </nav>
+
+  <div class="archive-control" data-route-chrome="control">
+    <button class="control-trigger" type="button" data-control-toggle aria-controls={controlId} aria-expanded="false">
+      <span class="control-trigger__glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span>{text.controls.controlTrigger}</span>
+    </button>
+
+    <button
+      class="control-center__backdrop"
+      type="button"
+      data-control-backdrop
+      aria-label={text.controls.close}
+      tabindex="-1"
+    ></button>
+
+    <div
+      class="control-center"
+      id={controlId}
+      data-control-center
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby={`${controlId}-title`}
+      tabindex="-1"
+    >
+      <div class="control-center__head">
+        <div><small>{text.controls.controlTrigger}</small><strong id={`${controlId}-title`}>{text.controls.controlCenter}</strong></div>
+        <button type="button" data-control-close aria-label={text.controls.close}><span aria-hidden="true">×</span></button>
+      </div>
+
+      <div class="archive-utilities">
+        <a
+          class="utility-button control-center__item room-header__language"
+          href={alternatePath}
+          data-language-link
+          data-target-language={alternateLanguage}
+          aria-label={text.controls.language}
+        >
+          <span class="control-center__icon" aria-hidden="true">文</span>
+          <span class="control-center__copy"><small>{text.controls.language}</small><strong>{alternateLabel}</strong></span>
+        </a>
+        <button
+          class="utility-button control-center__item"
+          type="button"
+          data-theme-toggle
+          data-night={text.controls.night}
+          data-day={text.controls.day}
+          data-system={text.controls.system}
+          data-label-base={text.controls.theme}
+          aria-label={text.controls.theme}
+        >
+          <span class="control-center__icon" data-theme-icon aria-hidden="true">☾</span>
+          <span class="control-center__copy"><small>{text.controls.theme}</small><strong data-theme-label>{text.controls.night}</strong></span>
+        </button>
+        <button
+          class="utility-button control-center__item"
+          type="button"
+          data-effects-toggle
+          data-auto={text.controls.auto}
+          data-rich={text.controls.rich}
+          data-quiet={text.controls.quiet}
+          data-label-base={text.controls.effects}
+          aria-label={text.controls.effects}
+        >
+          <span class="control-center__icon" data-effects-icon aria-hidden="true">✦</span>
+          <span class="control-center__copy"><small>{text.controls.effects}</small><strong data-effects-label>{text.controls.auto}</strong></span>
+        </button>
+        <button class="utility-button control-center__item" type="button" data-music-toggle aria-label={text.controls.music} aria-expanded="false">
+          <span class="control-center__icon" aria-hidden="true">♪</span>
+          <span class="control-center__copy"><small>{text.controls.music}</small><strong>{text.controls.music}</strong></span>
+        </button>
+      </div>
+
+      <nav class="control-center__routes" aria-label={text.controls.spaces}>
+        <span class="control-center__routes-title">{text.controls.spaces}</span>
+        <div class="control-center__routes-grid">
+          <a
+            class="control-center__route control-center__route--search"
+            href={`/${language}/search/`}
+            data-control-route="search"
+            data-command-trigger
+            data-responsive-glass
+            aria-haspopup="dialog"
+            aria-controls={commandId}
+            aria-expanded="false"
+          ><i><ControlRouteIcon name="search" /></i><b>{text.controls.search}</b><kbd>⌘ K</kbd></a>
+          <section class="control-center__route-group" data-control-route-group="content" aria-labelledby={`${controlId}-content-spaces`}>
+            <span class="control-center__route-group-title" id={`${controlId}-content-spaces`}>{text.controls.contentSpaces}</span>
+            <div class="control-center__route-group-grid">
+              {controlRouteGroups.content.map((route) => (
+                <a
+                  class="control-center__route control-center__route--compact"
+                  href={`/${language}${route.path}`}
+                  data-control-route={route.key}
+                  data-responsive-glass
+                >
+                  <i><ControlRouteIcon name={route.icon} /></i>
+                  <b>{text.controls[route.key]}</b>
+                </a>
+              ))}
+            </div>
+          </section>
+          <section class="control-center__route-group" data-control-route-group="site" aria-labelledby={`${controlId}-site-spaces`}>
+            <span class="control-center__route-group-title" id={`${controlId}-site-spaces`}>{text.controls.siteSpaces}</span>
+            <div class="control-center__route-group-grid control-center__route-group-grid--site">
+              {controlRouteGroups.site.map((route) => (
+                <a
+                  class="control-center__route control-center__route--compact"
+                  href={`/${language}${route.path}`}
+                  data-control-route={route.key}
+                  data-responsive-glass
+                >
+                  <i><ControlRouteIcon name={route.icon} /></i>
+                  <b>{text.controls[route.key]}</b>
+                </a>
+              ))}
+            </div>
+          </section>
+        </div>
+      </nav>
+
+      <button class="control-center__copy-page" type="button" data-copy-page data-copy-kind="page" data-responsive-glass>
+        <span>{clipboardText.copyPage}</span><i aria-hidden="true">↗</i>
+      </button>
+
+      <MusicPlayer
+        language={language}
+        tracks={musicTracks}
+        labels={{
+          music: text.controls.music,
+          library: text.controls.musicLibrary,
+          empty: text.controls.musicEmpty,
+          play: text.controls.musicPlay,
+          pause: text.controls.musicPause,
+          previous: text.controls.musicPrevious,
+          next: text.controls.musicNext,
+          volume: text.controls.musicVolume,
+          queue: text.controls.musicQueue,
+          playing: text.controls.musicPlaying,
+          paused: text.controls.musicPaused,
+          resume: text.controls.musicResume,
+          unavailable: text.controls.musicUnavailable,
+        }}
+      />
+    </div>
+  </div>
+
+  <CommandPalette language={language} id={commandId} />
+</header>

@@ -1,0 +1,108 @@
+---
+import '../../../styles/projects.css';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProjectProcessArchive from '../../../components/ProjectProcessArchive.astro';
+import RoomFrame from '../../../components/RoomFrame.astro';
+import RoomHero from '../../../components/RoomHero.astro';
+import { topicByKey, topicHref } from '../../../data/topics';
+import { projectCopy } from '../../../i18n/projects';
+import { topicCopy } from '../../../i18n/topics';
+import { assertProjectProcessParity } from '../../../lib/project-process';
+import { type Language } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const allProjects = await getCollection('projects');
+  assertProjectProcessParity(allProjects);
+  return allProjects.filter(({ data }) => data.disclosure === 'public').map((project) => ({
+    params: { lang: project.data.language, slug: project.data.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props as { project: CollectionEntry<'projects'> };
+const language = project.data.language as Language;
+const text = projectCopy[language];
+const topicsText = topicCopy[language];
+const projectTopics = project.data.topics.flatMap((key) => {
+  const topic = topicByKey.get(key);
+  return topic ? [topic] : [];
+});
+const alternateLanguage = language === 'zh' ? 'en' : 'zh';
+const alternateProjects = await getCollection('projects', ({ data }) => (
+  data.translationKey === project.data.translationKey && data.language === alternateLanguage && data.disclosure === 'public'
+));
+const alternateProject = alternateProjects[0];
+const alternatePath = alternateProject
+  ? `/${alternateLanguage}/projects/${alternateProject.data.slug}/`
+  : `/${alternateLanguage}/projects/`;
+const { Content, headings } = await render(project);
+const structuredData = {
+  '@type': 'CreativeWork',
+  name: project.data.title,
+  description: project.data.summary,
+  url: new URL(`/${language}/projects/${project.data.slug}/`, Astro.site).href,
+  dateModified: project.data.updatedAt.toISOString(),
+  inLanguage: language === 'zh' ? 'zh-CN' : 'en',
+  author: { '@id': new URL('/#person', Astro.site).href },
+  keywords: [...project.data.themes, ...projectTopics.map((topic) => topic.label[language])].join(', '),
+};
+---
+
+<BaseLayout language={language} title={`${project.data.title} | Stefan Pao`} description={project.data.summary} canonicalPath={`/${language}/projects/${project.data.slug}/`} alternatePath={alternatePath} bodyClass="inner-page project-detail-page" structuredData={structuredData} ogType="article">
+  <RoomFrame
+    language={language}
+    activeRoom="projects"
+    alternatePath={alternatePath}
+    className="project-dossier"
+    roomKey="project-detail"
+  >
+    <div slot="field" class="project-dossier__grid" aria-hidden="true"></div>
+    <RoomHero
+      className="project-dossier__hero"
+      variant="detail"
+      index="01"
+      count={project.data.status === 'complete' ? '✓' : '↗'}
+      kicker={`${text.groups[project.data.group]} · ${text.statuses[project.data.status]}`}
+      title={project.data.title}
+      lead={project.data.summary}
+    >
+      <a slot="before" class="project-dossier__back" href={`/${language}/projects/`} data-responsive-glass><span aria-hidden="true">↖</span>{text.returnProjects}</a>
+      <p slot="after-title" class="project-dossier__subtitle" data-readable-label>{project.data.subtitle}</p>
+    </RoomHero>
+
+      <section class="project-dossier__body">
+        <aside class="project-dossier__facts">
+          <dl>
+            <div><dt>{text.period}</dt><dd>{project.data.period}</dd></div>
+            <div><dt>{text.role}</dt><dd>{project.data.role}</dd></div>
+            <div><dt>{text.stack}</dt><dd>{project.data.stack.join(' · ')}</dd></div>
+          </dl>
+          {headings.length > 0 && <nav aria-label={language === 'zh' ? '档案目录' : 'Record contents'}>{headings.filter((heading) => heading.depth === 2).map((heading, index) => <a href={`#${heading.slug}`}><span>{String(index + 1).padStart(2, '0')}</span>{heading.text}</a>)}</nav>}
+        </aside>
+        <article class="project-dossier__content room-prose"><Content /></article>
+      </section>
+
+      {project.data.process.length > 0 && <ProjectProcessArchive language={language} records={project.data.process} />}
+
+      {projectTopics.length > 0 && (
+        <section class="project-topic-links">
+          <p class="section-kicker">{topicsText.topicLinks}</p>
+          <nav aria-label={topicsText.topicLinks}>
+            {projectTopics.map((topic) => <a href={topicHref(language, topic.key)} data-responsive-glass><span>{topic.label[language]}</span><i aria-hidden="true">↗</i></a>)}
+          </nav>
+        </section>
+      )}
+
+      {project.data.evidence.length > 0 && (
+        <section class="project-evidence">
+          <p class="section-kicker">{text.evidence}</p>
+          <dl>{project.data.evidence.map((item, index) => <div><dt><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>
+        </section>
+      )}
+
+      {project.data.links.length > 0 && (
+        <section class="project-links"><p class="section-kicker">{text.external}</p>{project.data.links.map((link) => <a href={link.url} target="_blank" rel="noreferrer" data-responsive-glass><span>{link.label}</span><i aria-hidden="true">↗</i></a>)}</section>
+      )}
+  </RoomFrame>
+</BaseLayout>

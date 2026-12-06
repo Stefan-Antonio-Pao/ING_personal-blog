@@ -1,0 +1,123 @@
+---
+import '../styles/profile.css';
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+import RoomSectionHeader from './RoomSectionHeader.astro';
+import RoomSurface from './RoomSurface.astro';
+import { copy, otherLanguage, type Language } from '../i18n/ui';
+import { getProfileCopy } from '../i18n/profile';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const text = getProfileCopy(language);
+const ui = copy[language];
+const alternateLanguage = otherLanguage(language);
+const localizeHref = (href: string) => `/${language}${href}`;
+---
+
+<RoomFrame
+  language={language}
+  activeRoom="profile"
+  alternatePath={`/${alternateLanguage}/profile/`}
+  className="profile-room"
+  mainClass="profile-main"
+  attributes={{ 'data-profile-locale': language, lang: language === 'zh' ? 'zh-CN' : 'en' }}
+>
+  <div slot="field" class="profile-room__field" aria-hidden="true"><i></i><i></i><span></span></div>
+    <RoomHero
+      as="section"
+      className="profile-hero"
+      index="00"
+      count="∞"
+      kicker={text.code}
+      title={text.title}
+      lead={text.lead}
+      titleId="profile-title"
+      railClass="profile-hero__index"
+      copyClass="profile-hero__copy"
+    >
+      <p slot="copy-tail" class="profile-hero__formal" data-readable-copy>{text.formal}</p>
+      <div slot="aside" class="room-hero__aside identity-plate" aria-label={text.identityLabel}>
+        <span class="identity-plate__orbit identity-plate__orbit--one"></span>
+        <span class="identity-plate__orbit identity-plate__orbit--two"></span>
+        <div class="identity-plate__core"><strong>Stefan</strong><strong>Pao</strong></div>
+        <small>{text.identityLabel}</small>
+        <b>α 27°59′<br />Ω 120°42′</b>
+      </div>
+    </RoomHero>
+
+    <dl class="profile-facts">
+      {text.facts.map((fact, index) => <div><dt><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{fact.label}</dt><dd>{fact.value}<small>{fact.note}</small></dd></div>)}
+    </dl>
+
+    <section class="profile-directions" aria-labelledby="profile-directions-title">
+      <RoomSectionHeader kicker={text.directionLabel} title={text.directionTitle} titleId="profile-directions-title" />
+      <ol>
+        {text.directions.map((direction) => (
+          <li>
+            <span>{direction.index}</span>
+            <h3>{direction.title}</h3>
+            <p data-readable-copy>{direction.description}</p>
+            <a href={localizeHref(direction.href)} data-responsive-glass><b>{direction.evidence}</b><i aria-hidden="true">↗</i></a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="profile-method" aria-labelledby="profile-method-title">
+      <RoomSectionHeader kicker={text.methodLabel} title={text.methodTitle} titleId="profile-method-title" />
+      <ol>{text.methods.map((method, index) => <li data-responsive-glass><span>{String(index + 1).padStart(2, '0')}</span><b>{method.verb}</b><h3>{method.title}</h3><p data-readable-copy>{method.description}</p></li>)}</ol>
+    </section>
+
+    <section class="profile-timeline" aria-labelledby="profile-timeline-title">
+      <RoomSectionHeader kicker={text.timelineLabel} title={text.timelineTitle} titleId="profile-timeline-title" />
+      <ol>
+        {text.timeline.map((event, index) => (
+          <li>
+            <span class="profile-timeline__marker" aria-hidden="true"><i></i><b>{String(index + 1).padStart(2, '0')}</b></span>
+            <time>{event.period}</time>
+            <div><small>{event.context}</small><h3>{event.title}</h3><p data-readable-copy>{event.description}</p></div>
+          </li>
+        ))}
+      </ol>
+      <a class="profile-timeline__more" href={`/${language}/timeline/`} data-responsive-glass><span>{ui.common.explore}</span><i aria-hidden="true">↗</i></a>
+    </section>
+
+    <section class="profile-capabilities" aria-labelledby="profile-capabilities-title">
+      <RoomSectionHeader kicker={text.capabilityLabel} title={text.capabilityTitle} titleId="profile-capabilities-title" />
+      <div class="profile-capabilities__table">
+        {text.capabilities.map((capability, index) => (
+          <article><span>{String(index + 1).padStart(2, '0')}</span><h3>{capability.area}</h3><ul>{capability.items.map((item) => <li>{item}</li>)}</ul><p data-readable-copy>{capability.proof}</p></article>
+        ))}
+      </div>
+    </section>
+
+    <aside class="profile-after-hours">
+      <p class="section-kicker">{text.afterHoursLabel}</p>
+      <h2>{text.afterHoursTitle}</h2>
+      <blockquote data-responsive-glass data-readable-copy>{text.humorous}</blockquote>
+    </aside>
+
+    <section class="profile-contact" aria-labelledby="profile-contact-title">
+      <div class="profile-contact__copy"><p class="section-kicker">{text.contactLabel}</p><h2 id="profile-contact-title">{text.contactTitle}</h2><p data-readable-copy>{text.contactDescription}</p></div>
+      <div class="profile-contact__links">
+        <a href={`mailto:${text.email}`} data-responsive-glass><span><small>EMAIL</small><b>{text.emailLabel}</b><em>{text.email}</em></span><i aria-hidden="true">↗</i></a>
+        <a href={text.github} target="_blank" rel="noreferrer" data-responsive-glass><span><small>GITHUB</small><b>{text.githubLabel}</b><em>github.com/Stefan-Antonio-Pao</em></span><i aria-hidden="true">↗</i></a>
+      </div>
+      <RoomSurface as="aside" className="resume-status" attributes={{ 'aria-label': text.resumeTitle }}>
+        <span>{text.resumeLabel}</span>
+        <div class="resume-status__copy"><h3>{text.resumeTitle}</h3><strong>{text.resumeStatus}</strong><p data-readable-copy>{text.resumeNote}</p></div>
+        <div class="resume-status__actions">
+          <a href="/downloads/resume/stefan-pao-resume-zh.pdf" download data-responsive-glass><span>ZH</span>{text.resumeChineseLabel}<i aria-hidden="true">↓</i></a>
+          <a href="/downloads/resume/stefan-pao-resume-en.pdf" download data-responsive-glass><span>EN</span>{text.resumeEnglishLabel}<i aria-hidden="true">↓</i></a>
+          <button type="button" data-profile-print data-responsive-glass><span>PDF</span>{text.printLabel}<i aria-hidden="true">↗</i></button>
+        </div>
+      </RoomSurface>
+    </section>
+</RoomFrame>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-profile-print]').forEach((button) => {
+    button.addEventListener('click', () => window.print());
+  });
+</script>

@@ -1,0 +1,170 @@
+---
+import RoomFrame from './RoomFrame.astro';
+import RoomHero from './RoomHero.astro';
+import { nowCopy } from '../i18n/now';
+import { otherLanguage, type Language } from '../i18n/ui';
+import '../styles/now-timeline.css';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const text = nowCopy[language];
+const alternateLanguage = otherLanguage(language);
+const localHref = (href: string) => `/${language}${href}`;
+---
+
+<RoomFrame
+  language={language}
+  activeRoom="now"
+  alternatePath={`/${alternateLanguage}/now/`}
+  className="now-room"
+  mainClass="now-main"
+  attributes={{ 'data-now-room': '' }}
+>
+  <div slot="field" class="now-room__field" aria-hidden="true">
+    <span></span><span></span><span></span><i></i>
+  </div>
+    <RoomHero
+      className="now-hero"
+      index="04"
+      count="NOW"
+      kicker={text.archiveCode}
+      title={text.title}
+      lead={text.lead}
+      titleId="now-title"
+      railClass="now-hero__rail"
+      copyClass="now-hero__copy"
+    >
+      <aside slot="aside" class="room-hero__aside now-status" data-responsive-glass aria-label={text.updatedLabel}>
+        <span><i aria-hidden="true"></i>{text.signalLabel}</span>
+        <time datetime={text.updatedIso}>{text.updatedDisplay}</time>
+        <p data-readable-copy>{text.cadence}</p>
+      </aside>
+    </RoomHero>
+
+    <section class="now-signals" aria-label={text.signalLabel}>
+      {text.sections.map((section) => (
+        <article class={`now-signal now-signal--${section.key}`} data-now-signal={section.key}>
+          <header>
+            <span>{section.index}</span>
+            <div><p>{section.label}</p><small>{section.status}</small></div>
+            <i aria-hidden="true"></i>
+          </header>
+          <div class="now-signal__entries">
+            {section.entries.map((entry) => (
+              <div class="now-entry" data-responsive-glass>
+                <span aria-hidden="true"></span>
+                <div><h2>{entry.title}</h2><p data-readable-copy>{entry.description}</p></div>
+                {entry.href && entry.linkLabel && (
+                  <a href={localHref(entry.href)} aria-label={`${entry.linkLabel}: ${entry.title}`}>
+                    <span>{entry.linkLabel}</span><i aria-hidden="true">↗</i>
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <aside class="now-private-note" data-responsive-glass aria-labelledby="now-private-note-title">
+      <div>
+        <p class="section-kicker">{text.noteLabel}</p>
+        <h2 id="now-private-note-title">{text.noteTitle}</h2>
+        <p data-readable-copy>{text.noteDescription}</p>
+      </div>
+      <a href={`/${language}/contact/?topic=personal-message&mode=note`}>
+        <span>{text.noteAction}</span><i aria-hidden="true">↗</i>
+      </a>
+    </aside>
+</RoomFrame>
+
+<style is:inline>
+  .now-private-note {
+    --glass-x: 50%;
+    --glass-y: 50%;
+    --glass-intensity: 0;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, .32fr);
+    align-items: end;
+    gap: clamp(3rem, 8vw, 8rem);
+    margin-top: clamp(5rem, 9vw, 9rem);
+    padding: clamp(2rem, 4vw, 4rem);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--glass-highlight) 4%, transparent), color-mix(in srgb, var(--glass-strong) 58%, transparent));
+    box-shadow: inset 0 1px 0 var(--glass-highlight), 0 2rem 6rem var(--glass-shadow);
+  }
+
+  .now-private-note::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle 15rem at var(--glass-x) var(--glass-y), color-mix(in srgb, var(--accent) 14%, transparent), transparent 72%);
+    opacity: var(--glass-intensity);
+    transition: opacity .5s var(--ease-smooth);
+  }
+
+  .now-private-note > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .now-private-note h2 {
+    margin: 1rem 0 0;
+    color: var(--text);
+    font: 400 clamp(2.6rem, 4.5vw, 4.5rem)/.95 var(--font-display);
+  }
+
+  .now-private-note > div > p:last-child {
+    max-width: 43rem;
+    margin: 1.6rem 0 0;
+    color: var(--text-muted);
+    font: .94rem/1.8 var(--font-reading);
+  }
+
+  .now-private-note > a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4rem;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    color: var(--text-muted);
+    font: .56rem/1 var(--font-ui);
+    letter-spacing: .1em;
+  }
+
+  .now-private-note > a i {
+    color: var(--metal);
+    font-style: normal;
+    transition: transform .45s var(--ease-cinematic);
+  }
+
+  .now-private-note > a:hover,
+  .now-private-note > a:focus-visible {
+    color: var(--text);
+    outline: 0;
+  }
+
+  .now-private-note > a:hover i,
+  .now-private-note > a:focus-visible i {
+    transform: translate(.2rem, -.2rem);
+  }
+
+  @media (max-width: 760px) {
+    .now-private-note {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      padding: 1.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .now-private-note::before,
+    .now-private-note > a i {
+      transition: none;
+    }
+  }
+</style>

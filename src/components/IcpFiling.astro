@@ -1,0 +1,25 @@
+---
+import type { Language } from '../i18n/ui';
+
+interface Props {
+  language: Language;
+  compact?: boolean;
+}
+
+const { language, compact = false } = Astro.props;
+const filingNumber = '沪ICP备2026034980号-1';
+const filingPrefix = language === 'zh' ? 'ICP 备案号：' : 'ICP Filing: ';
+const filingLabel = language === 'zh'
+  ? '查询工信部 ICP 备案信息'
+  : 'Verify the ICP filing with MIIT';
+---
+
+<a
+  class:list={['icp-filing', { 'icp-filing--compact': compact }]}
+  href="https://beian.miit.gov.cn/"
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={filingLabel}
+>
+  <span>{filingPrefix}{filingNumber}</span>
+</a>

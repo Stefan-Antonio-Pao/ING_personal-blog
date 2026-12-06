@@ -1,0 +1,40 @@
+---
+import type { Language } from '../i18n/ui';
+import ParticleField from './ParticleField.astro';
+import RoomHeader from './RoomHeader.astro';
+
+interface Props {
+  language: Language;
+  activeRoom?: string;
+  alternatePath?: string;
+  className: string;
+  mainClass?: string;
+  roomKey?: string;
+  attributes?: Record<string, string | number | boolean | undefined>;
+}
+
+const {
+  language,
+  activeRoom = '',
+  alternatePath,
+  className,
+  mainClass = '',
+  roomKey = activeRoom || 'room',
+  attributes = {},
+} = Astro.props;
+---
+
+<div
+  class:list={['room-shell', className]}
+  data-room-shell
+  data-room={roomKey}
+  {...attributes}
+>
+  <ParticleField />
+  <slot name="field" />
+  <RoomHeader language={language} activeRoom={activeRoom} alternatePath={alternatePath} />
+  <slot name="chrome" />
+  <main class:list={['room-main', mainClass]} id="main-content" tabindex="-1">
+    <slot />
+  </main>
+</div>

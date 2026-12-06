@@ -1,0 +1,63 @@
+---
+import '../styles/site.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import type { Lang } from '../content';
+import { copyFor } from '../content/page-copy';
+import { absolute, languageTag, oppositeLang, pathFor, siteIcon } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  active?: 'projects' | 'posts' | 'profile';
+  filters?: boolean;
+  noindex?: boolean;
+  image?: string;
+}
+const { lang, title, description, active, filters = false, noindex = false, image } = Astro.props;
+const canonical = Astro.url.pathname;
+const other = oppositeLang(lang);
+const otherPath = canonical.replace(/^\/(zh|en)(?=\/)/, `/${other}`);
+const zhPath = lang === 'zh' ? canonical : otherPath;
+const enPath = lang === 'en' ? canonical : otherPath;
+const t = copyFor(lang);
+const name = t('site.name');
+const fullTitle = title === name ? `${name} · ${t('site.author')}` : `${title} · ${name}`;
+const csp = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
+---
+<!doctype html>
+<html lang={languageTag(lang)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <>
+      <link rel="canonical" href={absolute(canonical)} />
+      <link rel="alternate" hreflang="zh-CN" href={absolute(zhPath)} />
+      <link rel="alternate" hreflang="en" href={absolute(enPath)} />
+      <link rel="alternate" hreflang="x-default" href={absolute(zhPath)} />
+      <meta property="og:type" content={active === 'posts' && canonical !== pathFor(lang, 'posts') ? 'article' : 'website'} />
+      <meta property="og:title" content={fullTitle} />
+      <meta property="og:site_name" content={name} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={absolute(canonical)} />
+      {image && <meta property="og:image" content={absolute(image)} />}
+    </>}
+    <link rel="icon" type="image/svg+xml" sizes="any" href={siteIcon} />
+    <link rel="alternate" type="application/rss+xml" title={name} href={`/${lang}/feed.xml`} />
+    <script is:inline src="/scripts/preferences.js"></script>
+    <script is:inline src="/scripts/glass.js" defer></script>
+    {filters && <script is:inline src="/scripts/filters.js" defer></script>}
+  </head>
+  <body>
+    <a class="skip" href="#main">{t('site.skipLink')}</a>
+    <SiteHeader {lang} {active} alternatePath={noindex ? pathFor(other) : otherPath} />
+    <div id="glass-scene">
+      <main id="main" class="site-bound" tabindex="-1"><slot /></main>
+      <SiteFooter {lang} />
+    </div>
+  </body>
+</html>

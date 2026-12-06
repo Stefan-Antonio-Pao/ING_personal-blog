@@ -1,0 +1,31 @@
+[Unit]
+Description=Stefan Pao private contact service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=stefanpao-web
+Group=stefanpao-web
+WorkingDirectory=/srv/stefanpao/current/app
+EnvironmentFile=/etc/stefanpao/contact.env
+ExecStart=/usr/bin/python3 /srv/stefanpao/current/app/server/contact_service.py
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+UMask=0077
+
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectControlGroups=true
+ProtectHome=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectSystem=strict
+ReadWritePaths=/srv/stefanpao/private
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

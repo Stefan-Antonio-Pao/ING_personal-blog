@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProjectsRoom from '../../../components/ProjectsRoom.astro';
+import { copy, languages, type Language } from '../../../i18n/ui';
+import { projectCopy } from '../../../i18n/projects';
+import { getLocalizedProjects } from '../../../lib/projects';
+
+export function getStaticPaths() {
+  return languages.map((language) => ({ params: { lang: language }, props: { language } }));
+}
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const projects = await getLocalizedProjects(language);
+const text = projectCopy[language];
+---
+
+<BaseLayout language={language} title={`${text.title} | Stefan Pao`} description={copy[language].rooms.projects.description} canonicalPath={`/${language}/projects/`} bodyClass="inner-page projects-index-page">
+  <ProjectsRoom language={language} projects={projects} />
+</BaseLayout>

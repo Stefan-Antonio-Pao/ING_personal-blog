@@ -1,0 +1,16 @@
+---
+import type { Lang, Note } from '../content';
+import { copyFor } from '../content/page-copy';
+import { pathFor } from '../lib/site';
+
+interface Props { lang: Lang; note: Note; featured?: boolean }
+const { lang, note, featured = false } = Astro.props;
+const category = note.kind === 'article' ? 'writing' : 'media';
+const type = copyFor(lang)(category === 'writing' ? 'posts.filterWriting' : 'posts.filterMedia');
+const Title = featured ? 'h3' : 'h2';
+---
+<a class="note-row" href={pathFor(lang, `posts/${note.slug}`)} data-category={featured ? undefined : category}>
+  <span class="meta note-type">{type}</span>
+  <div><Title>{note.title}</Title><p>{note.summary}</p></div>
+  <span aria-hidden="true">↗</span>
+</a>

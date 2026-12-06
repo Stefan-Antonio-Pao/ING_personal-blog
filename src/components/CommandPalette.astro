@@ -1,0 +1,89 @@
+---
+import { commandPaletteCopy } from '../i18n/command-palette';
+import type { Language } from '../i18n/ui';
+import ControlRouteIcon from './ControlRouteIcon.astro';
+import commandPaletteStyles from '../styles/command-palette-inline.css?raw';
+
+interface Props {
+  language: Language;
+  id: string;
+}
+
+const { language, id } = Astro.props;
+const text = commandPaletteCopy[language];
+---
+
+<style is:inline set:html={commandPaletteStyles}></style>
+
+<div
+  class="command-palette"
+  data-command-palette
+  data-language={language}
+  data-count-template={text.countTemplate}
+  data-recent-label={text.recent}
+  data-match-label={text.matches}
+  data-loading-label={text.loading}
+  data-error-label={text.loadError}
+  data-index-endpoint={`/${language}/command-index.json`}
+  aria-hidden="true"
+>
+  <button
+    class="command-palette__backdrop"
+    type="button"
+    data-command-close
+    aria-label={text.close}
+    aria-hidden="true"
+    tabindex="-1"
+  ></button>
+  <section
+    class="command-palette__dialog"
+    id={id}
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby={`${id}-title`}
+    tabindex="-1"
+  >
+    <header class="command-palette__head">
+      <div><small>{text.eyebrow}</small><h2 id={`${id}-title`}>{text.title}</h2></div>
+      <button type="button" data-command-close aria-label={text.close}><span aria-hidden="true">×</span></button>
+    </header>
+
+    <label class="command-palette__search">
+      <span class="sr-only">{text.searchLabel}</span>
+      <i aria-hidden="true"><ControlRouteIcon name="search" /></i>
+      <input
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={text.searchPlaceholder}
+        data-command-query
+      />
+      <kbd>⌘ K</kbd>
+    </label>
+
+    <div class="command-palette__summary">
+      <span data-command-section-label>{text.recent}</span>
+      <small data-command-count aria-live="polite">{text.loading}</small>
+    </div>
+
+    <nav class="command-palette__results" data-command-results aria-label={text.searchLabel}></nav>
+
+    <div class="command-palette__empty" data-command-empty hidden>
+      <b>{text.noResults}</b>
+      <p>{text.noResultsHint}</p>
+    </div>
+
+    <footer class="command-palette__footer">
+      <span>{text.keyboardHint}</span>
+      <div>
+        <a href={`/${language}/search/`} data-command-full-search><span>{text.openFullSearch}</span><i aria-hidden="true">↗</i></a>
+        <button type="button" data-command-random disabled><span>{text.randomWalk}</span><i aria-hidden="true">↝</i></button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<script>
+  import { initCommandPalettes } from '../scripts/command-palette';
+  initCommandPalettes();
+</script>
